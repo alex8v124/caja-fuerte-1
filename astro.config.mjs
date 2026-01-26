@@ -18,9 +18,14 @@ export default defineConfig({
       react({ include: ['**/react/*'] }),
       svelte(),
       vue(),
-	],
+  ],
 
   vite: {
     plugins: [tailwindcss()],
+    server: {
+      headers: {
+        "Cross-Origin-Opener-Policy": "same-origin-allow-popups"
+      }
+    }
   },
 });

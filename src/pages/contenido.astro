@@ -1,0 +1,439 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/landing/Header.astro';
+import Footer from '../components/landing/Footer.astro';
+---
+
+<Layout title="Plan: Cajita - Cursos">
+  <Header />
+
+  <main class="main">
+    <div class="wrapper">
+
+      <h1 class="titulo">Plan: Cajita</h1>
+      <p class="subtitulo">Visualiza las clases en la parte derecha y adquiere esos conocimientos</p>
+
+      <div class="layout">
+
+        <!-- SIDEBAR: sin borde, con scroll -->
+        <aside class="sidebar">
+          <button class="btn-prep">Preparación</button>
+
+          <div class="prog-wrap">
+            <span class="prog-lbl">Completadas</span>
+            <div class="prog-row">
+              <div class="prog-sq"></div>
+              <div class="prog-track">
+                <div id="progFill" class="prog-fill"></div>
+              </div>
+            </div>
+            <span id="progNum" class="prog-num">0/20</span>
+          </div>
+
+          <div class="clases-wrap">
+            <span class="clases-lbl">Clases</span>
+            <!-- Lista con scroll -->
+            <div id="clasesList" class="clases-list"></div>
+          </div>
+        </aside>
+
+        <!-- VIDEO -->
+        <section class="video-sec">
+          <div class="video-outer">
+            <div class="video-inner">
+              <div id="videoEmpty" class="video-empty">
+                <span class="video-txt">Video explicativo</span>
+              </div>
+              <iframe
+                id="videoFrame"
+                class="video-frame"
+                frameborder="0"
+                allowfullscreen
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              ></iframe>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .main {
+    width: 100%;
+    min-height: calc(100vh - 80px);
+    background: #042F40;
+    padding: 40px 24px 72px;
+    box-sizing: border-box;
+  }
+
+  .wrapper {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .titulo {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #0CF2F2;
+    text-align: center;
+    margin: 0;
+  }
+
+  .subtitulo {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 14px;
+    color: #0CF2F2;
+    opacity: 0.85;
+    text-align: center;
+    margin: 0;
+  }
+
+  /* Layout dos columnas */
+  .layout {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  /* ══ SIDEBAR — sin borde ══ */
+  .sidebar {
+    width: 280px;
+    flex-shrink: 0;
+    background: #01222F;
+    border-radius: 16px;
+    /* SIN border */
+    padding: 18px 14px 20px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Botón sección */
+  .btn-prep {
+    width: 100%;
+    font-family: 'Creato Display', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #ffffff;
+    background: #0a6472;
+    border: none;
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+  }
+
+  /* Progreso */
+  .prog-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .prog-lbl {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .prog-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .prog-sq {
+    width: 22px;
+    height: 22px;
+    background: #ffffff;
+    border-radius: 5px;
+    flex-shrink: 0;
+  }
+
+  .prog-track {
+    flex: 1;
+    height: 18px;
+    background: #0a8a80;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .prog-fill {
+    height: 100%;
+    background: #052a36;
+    border-radius: 0 6px 6px 0;
+    width: 100%;
+    transition: width 0.4s ease;
+  }
+
+  .prog-num {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  /* Clases */
+  .clases-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .clases-lbl {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+  }
+
+  /* Lista con scroll vertical */
+  .clases-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    height: 360px;          /* altura fija */
+    overflow-y: scroll;     /* scroll siempre visible */
+    overflow-x: hidden;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(12,242,242,0.35) rgba(12,242,242,0.06);
+  }
+
+  /* Webkit scrollbar */
+  .clases-list::-webkit-scrollbar       { width: 5px; }
+  .clases-list::-webkit-scrollbar-track { background: rgba(12,242,242,0.06); border-radius: 4px; }
+  .clases-list::-webkit-scrollbar-thumb { background: rgba(12,242,242,0.35); border-radius: 4px; }
+
+  /* ══ VIDEO ══ */
+  .video-sec  { flex: 1; }
+
+  .video-outer {
+    background: #01222F;
+    border-radius: 16px;
+    padding: 14px;
+    box-sizing: border-box;
+  }
+
+  .video-inner {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #06757D;
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .video-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+  }
+
+  .video-txt {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 16px;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .video-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: none;
+  }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    .layout  { flex-direction: column; }
+    .sidebar { width: 100%; }
+    .clases-list { height: 260px; }
+  }
+</style>
+
+<script>
+  import { auth } from '../services/firebaseAuthentication/auth';
+  import { onAuthStateChanged } from 'firebase/auth';
+  import { getFirestore, doc, getDoc, updateDoc } from 'firebase/firestore';
+  import app from '../services/firebase';
+
+  var db = getFirestore(app);
+  var TOTAL = 20;
+  var completadas = [];
+  var currentUser = null;
+  var activaId = null;
+
+  var CLASES = [];
+  for (var i = 1; i <= TOTAL; i++) {
+    CLASES.push({ id: i, titulo: 'Título ' + i, video: '' });
+  }
+
+  function crearItem(clase) {
+    var done = completadas.indexOf(clase.id) !== -1;
+    var act  = activaId === clase.id;
+
+    var wrap = document.createElement('div');
+    wrap.style.display         = 'flex';
+    wrap.style.alignItems      = 'stretch';
+    wrap.style.borderRadius    = '8px';
+    wrap.style.overflow        = 'hidden';
+    wrap.style.cursor          = 'pointer';
+    wrap.style.opacity         = act ? '1' : '0.6';
+    wrap.style.flexShrink      = '0';
+    wrap.addEventListener('click', function() { selClase(clase.id); });
+
+    /* Número — fondo blanco */
+    var num = document.createElement('div');
+    num.style.width            = '46px';
+    num.style.minWidth         = '46px';
+    num.style.height           = '46px';
+    num.style.background       = '#ffffff';
+    num.style.display          = 'flex';
+    num.style.alignItems       = 'center';
+    num.style.justifyContent   = 'center';
+    num.style.fontSize         = '15px';
+    num.style.fontWeight       = '700';
+    num.style.color            = '#042F40';
+    num.style.flexShrink       = '0';
+    num.style.borderRadius     = '8px 0 0 8px';
+    num.textContent            = String(clase.id);
+
+    /* Contenedor teal */
+    var inner = document.createElement('div');
+    inner.style.flex           = '1';
+    inner.style.minWidth       = '0';
+    inner.style.height         = '46px';
+    inner.style.background     = act ? '#0a8a93' : '#06757D';
+    inner.style.display        = 'flex';
+    inner.style.alignItems     = 'center';
+    inner.style.padding        = '0 12px';
+    inner.style.gap            = '8px';
+    inner.style.borderRadius   = '0 8px 8px 0';
+
+    /* Título */
+    var titulo = document.createElement('span');
+    titulo.style.fontSize      = '14px';
+    titulo.style.color         = '#ffffff';
+    titulo.style.fontWeight    = act ? '600' : '400';
+    titulo.style.flex          = '1';
+    titulo.style.overflow      = 'hidden';
+    titulo.style.textOverflow  = 'ellipsis';
+    titulo.style.whiteSpace    = 'nowrap';
+    titulo.textContent         = clase.titulo;
+
+    /* Check */
+    var check = document.createElement('div');
+    check.style.width          = '22px';
+    check.style.minWidth       = '22px';
+    check.style.height         = '22px';
+    check.style.borderRadius   = '50%';
+    check.style.border         = done ? '1.5px solid #0CF2F2' : '1.5px solid rgba(255,255,255,0.4)';
+    check.style.background     = done ? '#0CF2F2' : 'transparent';
+    check.style.display        = 'flex';
+    check.style.alignItems     = 'center';
+    check.style.justifyContent = 'center';
+    check.style.flexShrink     = '0';
+
+    if (done) {
+      var tick = document.createElement('span');
+      tick.style.display     = 'block';
+      tick.style.width       = '8px';
+      tick.style.height      = '5px';
+      tick.style.borderLeft  = '2px solid #042F40';
+      tick.style.borderBottom= '2px solid #042F40';
+      tick.style.transform   = 'rotate(-45deg) translateY(-1px)';
+      check.appendChild(tick);
+    }
+
+    inner.appendChild(titulo);
+    inner.appendChild(check);
+    wrap.appendChild(num);
+    wrap.appendChild(inner);
+    return wrap;
+  }
+
+  function renderClases() {
+    var list = document.getElementById('clasesList');
+    if (!list) return;
+    list.innerHTML = '';
+    for (var i = 0; i < CLASES.length; i++) {
+      list.appendChild(crearItem(CLASES[i]));
+    }
+  }
+
+  function renderProgreso() {
+    var pct  = Math.round((completadas.length / TOTAL) * 100);
+    var fill = document.getElementById('progFill');
+    var num  = document.getElementById('progNum');
+    if (fill) fill.style.width = (100 - pct) + '%';
+    if (num)  num.textContent  = completadas.length + '/' + TOTAL;
+  }
+
+  function selClase(id) {
+    activaId = id;
+    var clase = null;
+    for (var i = 0; i < CLASES.length; i++) {
+      if (CLASES[i].id === id) { clase = CLASES[i]; break; }
+    }
+    renderClases();
+
+    var empty = document.getElementById('videoEmpty');
+    var frame = document.getElementById('videoFrame');
+    if (!empty || !frame) return;
+
+    if (clase && clase.video) {
+      frame.src           = clase.video;
+      empty.style.display = 'none';
+      frame.style.display = 'block';
+    } else {
+      frame.src           = '';
+      frame.style.display = 'none';
+      empty.style.display = 'flex';
+    }
+
+    if (currentUser && clase && completadas.indexOf(clase.id) === -1) {
+      completadas.push(clase.id);
+      renderProgreso();
+      renderClases();
+      updateDoc(doc(db, 'users', currentUser.uid), { completadasCajita: completadas })
+        .catch(function(e) { console.warn('Error guardando:', e); });
+    }
+  }
+
+  function init() {
+    onAuthStateChanged(auth, async function(user) {
+      if (!user) { window.location.href = '/login'; return; }
+      currentUser = user;
+      try {
+        var snap = await getDoc(doc(db, 'users', user.uid));
+        if (snap.exists()) completadas = snap.data().completadasCajita || [];
+      } catch(e) { console.warn(e); }
+      renderClases();
+      renderProgreso();
+    });
+  }
+
+  window.selClase = selClase;
+  document.addEventListener('astro:page-load', init);
+  init();
+</script>

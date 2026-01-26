@@ -1,0 +1,251 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/landing/Header.astro';
+import Footer from '../components/landing/Footer.astro';
+
+import { getFirestore, collection, getDocs, query, where, orderBy } from 'firebase/firestore';
+import app from '../services/firebase';
+
+// 1. Cargamos de la BD solo los planes de pago (Nivel 2 en adelante)
+let premiumPlans = [];
+try {
+  const db = getFirestore(app);
+  // Traemos planes activos de nivel superior a 1
+  const q = query(
+    collection(db, 'plans'), 
+    where('level', '>', 1),
+    orderBy('level', 'asc')
+  );
+  const snap = await getDocs(q);
+  premiumPlans = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+} catch (e) {
+  console.error("Error cargando planes premium:", e);
+}
+---
+
+<Layout title="Planes - Caja Fuerte">
+  <Header />
+
+  <main class="planes-main">
+    <div class="planes-wrapper">
+      <div class="planes-grid">
+
+        <div class="plan-frame plan-frame--cajita" id="card-static-free" data-level="1">
+          <div class="plan-inner">
+            <img src="/caja-fuerte-blanco.png" alt="Método Cajita" class="plan-img plan-img--white" />
+            <h2 class="plan-title">Método Cajita</h2>
+
+            <div class="plan-items">
+              <div class="plan-item plan-item--white">Conocimiento básico del sistema</div>
+              <div class="plan-item plan-item--white">Acceso limitado a cuotas</div>
+              <div class="plan-item plan-item--white">Clases grabadas</div>
+            </div>
+
+            <div class="plan-footer">
+              <p class="plan-time">Tiempo: 1 mes</p>
+
+              <div id="free-guest" class="plan-btn-wrap plan-btn-wrap--split">
+                <button class="plan-btn-split plan-btn-split--left" onclick="window.location.href='/registro'">Unirse</button>
+                <div class="plan-btn-split plan-btn-split--right">Gratis</div>
+              </div>
+              
+              <button id="free-current" class="plan-btn plan-btn--solid hidden" disabled>Tienes este plan actualmente</button>
+              
+              <button id="free-upgrade-down" class="plan-btn plan-btn--disabled hidden" disabled>Ya tienes un plan superior</button>
+            </div>
+          </div>
+        </div>
+
+        {premiumPlans.map((plan) => (
+          <div 
+            class={`plan-frame plan-frame--${plan.type || 'fuerte'}`} 
+            id={`card-${plan.id}`} 
+            data-level={plan.level}
+          >
+            <div class="plan-inner">
+              {plan.type === 'fuerte' && <div class="plan-glow-top"></div>}
+              
+              <img 
+                src={plan.type === 'fuerte' ? "/caja-fuerte-celeste.png" : "/caja-fuerte-blanco.png"} 
+                alt={plan.title} 
+                class={`plan-img ${plan.type === 'fuerte' ? 'plan-img--cyan' : 'plan-img--white'}`} 
+              />
+              
+              <h2 class="plan-title">{plan.title}</h2>
+
+              <div class="plan-items">
+                {plan.features && plan.features.map((feat: string) => (
+                  <div class={`plan-item ${plan.type === 'fuerte' ? 'plan-item--outline' : 'plan-item--white'}`}>
+                    {feat}
+                  </div>
+                ))}
+              </div>
+
+              <div class="plan-footer">
+                <p class="plan-time">Tiempo: {plan.duration || '1 mes'}</p>
+
+                <div id={`${plan.id}-guest`} class="plan-btn-wrap plan-btn-wrap--split plan-btn-wrap--border">
+                  <button class="plan-btn-split plan-btn-split--left" onclick="window.location.href='/registro'">Unirse</button>
+                  <div class={`plan-btn-split plan-btn-split--right ${plan.type === 'fuerte' ? 'plan-btn-split--dark' : ''}`}>
+                    {plan.price}
+                  </div>
+                </div>
+
+                <a href="/comprobante-pago" id={`${plan.id}-upgrade`} class="plan-btn plan-btn--solid plan-btn--link hidden">
+                  Subir a este plan
+                </a>
+
+                <button id={`${plan.id}-current`} class="plan-btn plan-btn--solid hidden" disabled>
+                  Tienes este plan actualmente
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .planes-main {
+    width: 100%;
+    min-height: 100vh;
+    background-color: #042F40;
+    padding: 64px 24px 80px;
+    box-sizing: border-box;
+  }
+  .planes-wrapper { max-width: 1000px; margin: 0 auto; }
+  .planes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+
+  .plan-frame { padding: 12px; transition: all 0.5s ease; position: relative; }
+  .plan-frame:hover { transform: translateY(-8px); }
+
+  .plan-frame--cajita { background: linear-gradient(135deg, #0CF2F2 0%, #ffffff 20%, #0CF2F2 50%, #ffffff 80%, #0CF2F2 100%); }
+  .plan-frame--cajita:hover { box-shadow: 0 0 35px 8px rgba(12, 242, 242, 0.6); }
+
+  .plan-frame--fuerte { background: linear-gradient(135deg, #042F40 0%, #0CF2F2 25%, #042F40 50%, #0CF2F2 75%, #042F40 100%); }
+  .plan-frame--fuerte:hover { box-shadow: 0 0 35px 8px rgba(12, 242, 242, 0.6); }
+
+  .plan-frame.is-dimmed { pointer-events: none; }
+  .plan-frame.is-dimmed .plan-img,
+  .plan-frame.is-dimmed .plan-title,
+  .plan-frame.is-dimmed .plan-items,
+  .plan-frame.is-dimmed .plan-time { opacity: 0.25; filter: grayscale(0.3); }
+  .plan-frame.is-dimmed .plan-footer { pointer-events: auto; }
+
+  .plan-inner { width: 100%; height: 100%; background-color: #042F40; padding: 40px; box-sizing: border-box; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+  .plan-glow-top { position: absolute; top: 0; left: 0; width: 100%; height: 150px; background: linear-gradient(to bottom, rgba(12,242,242,0.1), transparent); pointer-events: none; }
+
+  .plan-img { height: 64px; width: auto; display: block; margin: 0 auto 32px; transition: transform 0.5s ease; position: relative; z-index: 1; }
+  .plan-frame:hover .plan-img { transform: scale(1.1); }
+  .plan-img--white { filter: brightness(0) invert(1) drop-shadow(0 0 8px rgba(255,255,255,0.4)); }
+  .plan-img--cyan { filter: drop-shadow(0 0 15px rgba(12,242,242,0.8)); }
+
+  .plan-title { font-family: 'Creato Display', sans-serif; font-size: 26px; font-weight: 700; color: #0CF2F2; text-align: center; margin: 0 0 32px 0; z-index: 1; }
+  .plan-items { display: flex; flex-direction: column; gap: 14px; margin-bottom: auto; z-index: 1; }
+  .plan-item { font-family: 'Creato Display', sans-serif; font-size: 15px; font-weight: 600; text-align: center; padding: 14px 16px; border-radius: 8px; transition: transform 0.3s ease; }
+  .plan-item:hover { transform: scale(1.03); }
+  .plan-item--white { background: #ffffff; color: #042F40; }
+  .plan-item--outline { border: 1px solid #0CF2F2; color: #0CF2F2; background: #042F40; font-size: 14px; }
+
+  .plan-footer { margin-top: 56px; z-index: 1; }
+  .plan-time { font-family: 'Creato Display', sans-serif; font-size: 16px; color: #0CF2F2; text-align: center; margin-bottom: 20px; }
+
+  .plan-btn-wrap--split { display: flex; width: 100%; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+  .plan-btn-wrap--border { border: 1px solid #0CF2F2; }
+  .plan-btn-split { font-family: 'Creato Display', sans-serif; font-size: 16px; font-weight: 700; padding: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; border: none; }
+  .plan-btn-split--left { background: #0CF2F2; color: #042F40; width: 35%; }
+  .plan-btn-split--right { background: #ffffff; color: #042F40; width: 65%; }
+  .plan-btn-split--dark { background: #042F40; color: #0CF2F2; }
+
+  .plan-btn { width: 100%; font-family: 'Creato Display', sans-serif; font-size: 16px; font-weight: 700; padding: 16px; border-radius: 8px; border: none; cursor: pointer; transition: all 0.3s ease; }
+  .plan-btn--solid { background: #0CF2F2; color: #042F40; }
+  .plan-btn--disabled { background: #042F40; color: rgba(12,242,242,0.5); border: 1px solid rgba(12,242,242,0.25); cursor: not-allowed; }
+  .plan-btn--link { display: flex; align-items: center; justify-content: center; text-decoration: none; }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 768px) {
+    .planes-grid { grid-template-columns: 1fr; gap: 32px; }
+    .plan-inner { padding: 28px 20px; }
+  }
+</style>
+
+<script>
+  import { auth } from '../services/firebaseAuthentication/auth';
+  import { onAuthStateChanged } from 'firebase/auth';
+  import { getFirestore, doc, getDoc } from 'firebase/firestore';
+  import app from '../services/firebase';
+
+  const db = getFirestore(app);
+
+  const PLAN_MAP = {
+    'Plan Gratis': 1,
+    'Método Cajita': 1,
+    'Método Caja Fuerte': 2
+  };
+
+  function applyLogic(userPlanName: string | null) {
+    // Si no hay plan (null), es Nivel 0 (Visitante).
+    // Si hay plan, buscamos en el mapa; si no está en el mapa, por defecto es Nivel 1.
+    const userLevel = userPlanName ? (PLAN_MAP[userPlanName as keyof typeof PLAN_MAP] || 1) : 0;
+
+    // 1. Lógica para el Plan Fijo (Cajita)
+    const freeGuest = document.getElementById('free-guest');
+    const freeCurrent = document.getElementById('free-current');
+    const freeDown = document.getElementById('free-upgrade-down');
+    const freeCard = document.getElementById('card-static-free');
+
+    [freeGuest, freeCurrent, freeDown].forEach(el => el?.classList.add('hidden'));
+    freeCard?.classList.remove('is-dimmed');
+
+    if (userLevel === 0) {
+      freeGuest?.classList.remove('hidden');
+    } else if (userLevel === 1) {
+      freeCurrent?.classList.remove('hidden');
+    } else {
+      freeDown?.classList.remove('hidden');
+      freeCard?.classList.add('is-dimmed'); // Se apaga porque ya tiene algo mejor
+    }
+
+    // 2. Lógica para los Planes Dinámicos (Premium)
+    document.querySelectorAll('.plan-frame:not(#card-static-free)').forEach(card => {
+      const planId = card.id.replace('card-', '');
+      const planLevel = parseInt(card.getAttribute('data-level') || '0');
+
+      const btnGuest = document.getElementById(`${planId}-guest`);
+      const btnUpgrade = document.getElementById(`${planId}-upgrade`);
+      const btnCurrent = document.getElementById(`${planId}-current`);
+
+      [btnGuest, btnUpgrade, btnCurrent].forEach(el => el?.classList.add('hidden'));
+      card.classList.remove('is-dimmed');
+
+      if (userLevel === 0) {
+        btnGuest?.classList.remove('hidden');
+      } else if (userLevel < planLevel) {
+        btnUpgrade?.classList.remove('hidden');
+        card.classList.add('is-dimmed'); // Apagado visual pero botón Upgrade activo
+      } else if (userLevel === planLevel) {
+        btnCurrent?.classList.remove('hidden');
+      } else {
+        btnCurrent?.classList.remove('hidden');
+        card.classList.add('is-dimmed');
+      }
+    });
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) return applyLogic(null);
+    try {
+      const snap = await getDoc(doc(db, 'users', user.uid));
+      const data = snap.data();
+      applyLogic(data?.plan || 'Plan Gratis');
+    } catch (e) {
+      applyLogic('Plan Gratis');
+    }
+  });
+</script>

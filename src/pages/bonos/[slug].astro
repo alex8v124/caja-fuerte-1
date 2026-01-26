@@ -1,43 +1,134 @@
 ---
-import MainLayout from "../../layouts/MainLayout.astro";
-import BonusDetail from "../../components/svelte/bonuses/BonusDetail.svelte";
-import { bonuses } from "../../components/data/bonuses";
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/landing/Header.astro';
+import Footer from '../../components/landing/Footer.astro';
+import { getBonuses } from '../../services/firebaseFirestore/bonuses';
+import { getCalendarEvents } from '../../services/firebaseFirestore/calendar';
 
+// =========================================================
+// 1. UNIFICACIÓN DE RUTAS ( getStaticPaths )
+// =========================================================
 export async function getStaticPaths() {
-  return bonuses.map((bonus) => ({
-    params: { slug: bonus.slug },
-    props: { bonus },
-  }));
+  try {
+    // Traemos datos de AMBAS colecciones
+    const [bienvenida, calendario] = await Promise.all([
+      getBonuses(true),
+      getCalendarEvents()
+    ]);
+
+    // Combinamos todo en una sola lista para que Astro genere las páginas
+    const allItems = [...bienvenida, ...calendario];
+
+    return allItems.map((item) => ({
+      params: { slug: item.slug || item.id }, // Usamos slug o ID como respaldo
+      props: { data: item },
+    }));
+  } catch (error) {
+    console.error("Error cargando rutas:", error);
+    return [];
+  }
 }
 
-const { bonus } = Astro.props;
+const { data } = Astro.props;
+
+// =========================================================
+// 2. CONFIGURACIÓN VISUAL DINÁMICA (SEGÚN TU DISEÑO)
+// =========================================================
+const TYPE_COLORS: Record<string, string> = {
+  // Tipos de Bienvenida
+  free_bet: '#2DFF8C', 
+  welcome:  '#2DFF8C', 
+  combined: '#FF62FF', 
+  cashback: '#FF9B70', 
+  rollover: '#228DFF',
+  // Tipos de Calendario (Mapeo a los mismos colores)
+  apuesta_gratis: '#0CF2F2',
+  giros_gratis:   '#FF62FF',
+  supercuotas:    '#FF9B70'
+};
+
+const themeColor = TYPE_COLORS[data.category || data.type] || '#0CF2F2';
+const themeAlpha = `${themeColor}33`;
+
+// Normalizamos las etiquetas para que sirvan para ambos casos
+const infoTags = data.tags || [
+  `Bono: ${data.category || data.type}`,
+  `Verificación: ${data.verification || 'DNI'}`,
+  `Formas de pago: ${data.paymentMethods || 'Variado'}`
+];
 ---
 
-<MainLayout title={`${bonus.title} - Caja Fuerte`}>
-  <div class="min-h-screen pb-20 pt-24 relative pattern-bg-dark">
-    <!-- Overlay Gradient -->
-    <div
-      class="absolute inset-0 bg-gradient-to-b from-[#13151A]/30 via-[#13151A]/80 to-[#13151A] z-0"
-    >
-    </div>
+<Layout title={`${data.title} - Detalles`}>
+  <Header />
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-      <!-- Breadcrumb -->
-      <div class="flex items-center gap-2 text-sm text-gray-400 mb-8">
-        <a href="/bonos" class="hover:text-white transition-colors">Bonos</a>
-        <i class="fas fa-chevron-right text-xs opacity-50"></i>
-        <span class="text-primary font-bold">{bonus.slug}</span>
+  <main 
+    class="w-full min-h-[calc(100vh-80px)] bg-[#042F40] py-12 px-4 md:px-6 font-display"
+    style={`--theme: ${themeColor}; --theme-alpha: ${themeAlpha};`}
+  >
+    <div class="max-w-[1000px] mx-auto flex flex-col gap-8">
+
+      <h1 class="text-white text-[24px] md:text-[28px] font-bold m-0 transition-colors" style="color: var(--theme);">
+        {data.title}
+      </h1>
+
+      <div class="bg-[#011B26] border-2 rounded-[12px] p-6 md:p-8 flex flex-col md:flex-row gap-8 shadow-2xl" style="border-color: var(--theme);">
+        
+        <div class="flex-1 flex flex-col gap-6">
+          
+          <div class="flex rounded-full border-2 overflow-hidden w-fit shadow-lg" style="border-color: var(--theme);">
+            <div class="px-8 py-2 bg-transparent text-white text-[14px] font-medium border-r" style="border-color: var(--theme);">
+              Ganancia
+            </div>
+            <div class="px-12 py-2 text-[#042F40] text-[15px] font-bold" style="background-color: var(--theme);">
+              {data.profit || data.benefit || 'S/. 0'}
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-3">
+            <div class="text-[13px] font-bold px-6 py-2 rounded-[6px] w-fit border" style="background-color: var(--theme); color: #042F40; border-color: var(--theme);">
+              Información:
+            </div>
+            
+            <div class="flex flex-col md:flex-row border rounded-[6px] overflow-hidden" style="border-color: var(--theme);">
+              {infoTags.map((tag) => (
+                <div class="flex-1 px-4 py-3 border-b md:border-b-0 md:border-r last:border-0 text-white text-[13px] text-center" style="border-color: var(--theme);">
+                  {tag}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full md:w-[280px] h-[160px] bg-white rounded-[12px] flex items-center justify-center p-6 flex-shrink-0 shadow-inner">
+          <img src={data.logo || data.imageUrl || '/bonos/apuesta-total-img.png'} alt="Logo" class="w-full h-full object-contain" />
+        </div>
+
       </div>
 
-      <BonusDetail client:load bonus={bonus} />
-    </div>
-  </div>
-</MainLayout>
+      <div class="bg-[#011B26] border rounded-[12px] py-8 flex flex-col items-center justify-center gap-4 shadow-xl" style="border-color: var(--theme);">
+        <p class="text-white text-[16px]">
+          Créate tu cuenta <span class="font-bold cursor-pointer transition-colors" style="color: var(--theme);">Clic aquí</span>
+        </p>
+        <button class="text-[#042F40] font-bold text-[15px] px-16 py-3.5 rounded-[8px] transition-transform hover:scale-105" style="background-color: var(--theme);">
+          Vamos al bono
+        </button>
+      </div>
 
-<style>
-  .pattern-bg-dark {
-    background-color: #13151a;
-    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%230CF2F2' fill-opacity='0.15'%3E%3Cpath d='M15 26h30v8H15zM8 20h10v20H8zM42 20h10v20H42z'/%3E%3C/g%3E%3C/svg%3E");
-    background-size: 80px 80px;
-  }
-</style>
+      <div class="w-full aspect-video rounded-[12px] flex items-center justify-center relative overflow-hidden shadow-2xl">
+        <div class="absolute inset-0 bg-[#042F40] -z-20"></div>
+        <div class="absolute inset-0 opacity-20 -z-10" style="background-color: var(--theme);"></div>
+        
+        <div class="flex flex-col items-center gap-4">
+           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-20 h-20" style="color: var(--theme);">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.91 11.672a.375.375 0 0 1 0 .656l-5.603 3.113a.375.375 0 0 1-.557-.328V8.887c0-.286.307-.466.557-.327l5.603 3.112Z" />
+          </svg>
+           <p class="font-bold text-[24px] text-white/80">Video Explicativo</p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <Footer />
+</Layout>

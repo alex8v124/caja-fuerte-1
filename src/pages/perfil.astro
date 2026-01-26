@@ -1,0 +1,1035 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/landing/Header.astro';
+import Footer from '../components/landing/Footer.astro';
+---
+
+<Layout title="Mi Perfil - Caja Fuerte">
+  <Header />
+
+  <main class="perfil-main">
+    <div class="perfil-wrapper">
+
+      <!-- ══ SIDEBAR ══ -->
+      <aside class="sidebar">
+        <div class="avatar-box">
+          <img
+            src="/user-avatar.png"
+            alt="Avatar"
+            id="sidebarAvatar"
+            onerror="this.src='/logo.svg'; this.style.padding='16px'; this.style.opacity='0.5';"
+          />
+        </div>
+        <p class="sidebar-name" id="sidebarName">Cargando...</p>
+        <a href="/planes" class="sidebar-plan" id="sidebarPlan">Plan Gratis</a>
+
+        <nav class="sidebar-nav">
+          <button class="sidebar-btn active" data-panel="personal">Información personal</button>
+          <button class="sidebar-btn" data-panel="cuenta">Estado de cuenta</button>
+          <button class="sidebar-btn sidebar-btn--logout" id="sidebarLogout">Cerrar sesión</button>
+        </nav>
+      </aside>
+
+      <!-- ══ PANEL ══ -->
+      <section class="panel">
+
+        <!-- Panel: Información personal -->
+        <div class="panel-content active" id="panel-personal">
+          <h2 class="panel-title">Información personal</h2>
+
+          <!-- Mensajes -->
+          <div id="errorMsg" class="msg msg--error"></div>
+          <div id="successMsg" class="msg msg--success"></div>
+
+          <!-- Género -->
+          <div class="gender-row">
+            <label class="gender-option">
+              <input type="radio" name="genero" value="masculino" id="genMasc" class="radio-input" checked disabled />
+              <span class="radio-circle"></span>
+              <span class="gender-label">Masculino</span>
+            </label>
+            <label class="gender-option">
+              <input type="radio" name="genero" value="femenino" id="genFem" class="radio-input" disabled />
+              <span class="radio-circle"></span>
+              <span class="gender-label">Femenino</span>
+            </label>
+          </div>
+
+          <form id="perfilForm" class="perfil-form" novalidate>
+
+            <!-- Nombres + Apellidos -->
+            <div class="form-row">
+              <div class="field-group">
+                <label class="field-label" for="nombresInput">Nombres</label>
+                <input id="nombresInput" type="text" class="field-input" placeholder="Tu nombre" readonly />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="apellidosInput">Apellidos</label>
+                <input id="apellidosInput" type="text" class="field-input" placeholder="Tus apellidos" readonly />
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="field-group">
+              <label class="field-label" for="emailInput">Email</label>
+              <input id="emailInput" type="email" class="field-input" placeholder="Tu correo" readonly />
+            </div>
+
+            <!-- Contraseña -->
+            <div class="field-group">
+              <label class="field-label" for="passInput">Contraseña</label>
+              <div class="pw-wrap">
+                <input id="passInput" type="password" class="field-input" placeholder="••••••••" readonly />
+                <button type="button" class="eye-btn" id="togglePass" aria-label="Mostrar contraseña">
+                  <img src="/login-register/ojo-novisible.svg" id="eyeIcon" alt="" class="eye-icon" />
+                </button>
+              </div>
+            </div>
+
+            <!-- Celular + País -->
+            <div class="form-row">
+              <div class="field-group">
+                <label class="field-label" for="celularInput">Celular</label>
+                <input id="celularInput" type="tel" class="field-input" placeholder="+51 000 000 000" readonly />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="paisInput">País</label>
+                <input id="paisInput" type="text" class="field-input" placeholder="Tu país" readonly />
+              </div>
+            </div>
+
+            <!-- Acciones -->
+            <div class="form-actions">
+
+              <!-- Estado: solo lectura → botón Editar -->
+              <div id="actionsRead" class="actions-read">
+                <button type="button" id="btnEditar" class="btn-action btn-edit">
+                  Editar datos
+                  <img src="/perfil/editar-icon.svg" alt="" class="btn-icon" />
+                </button>
+              </div>
+
+              <!-- Estado: editando → Guardar + Cancelar -->
+              <div id="actionsEdit" class="actions-edit hidden">
+                <button type="submit" id="submitBtn" class="btn-action btn-save">
+                  <span id="submitLabel">Guardar datos</span>
+                  <span id="submitSpinner" class="spinner hidden"></span>
+                  <img src="/perfil/check-guardar.svg" alt="" class="btn-icon" id="saveIcon" />
+                </button>
+                <button type="button" id="btnCancelar" class="btn-action btn-cancel">
+                  Cancelar
+                  <img src="/perfil/cancelar-icon.svg" alt="" class="btn-icon" />
+                </button>
+              </div>
+
+            </div>
+          </form>
+        </div>
+
+        <!-- Panel: Estado de cuenta -->
+        <div class="panel-content" id="panel-cuenta">
+          <h2 class="panel-title cuenta-panel-title">Estado de cuenta</h2>
+          <p class="cuenta-desc">El tiempo de duración de una suscripción es de 31 días contando desde el día de comienzo.</p>
+
+          <div class="cuenta-fechas">
+            <div class="cuenta-fecha-group">
+              <span class="cuenta-fecha-label">Inicio de suscripción</span>
+              <div class="cuenta-fecha-box" id="cuentaInicio">—</div>
+            </div>
+            <div class="cuenta-fecha-group">
+              <span class="cuenta-fecha-label">Fin de suscripción</span>
+              <div class="cuenta-fecha-box" id="cuentaFin">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Cerrar Sesión -->
+        <div class="modal-backdrop hidden" id="logoutModal">
+          <div class="modal-box">
+            <img src="/logo.svg" alt="Caja Fuerte" class="modal-logo" />
+            <h3 class="modal-title">Cerrar Sesión</h3>
+            <p class="modal-text">Confirma la autorización para cerrar tu cuenta de Caja Fuerte</p>
+            <div class="modal-actions">
+              <button class="modal-btn modal-btn--no" id="modalNo">No</button>
+              <button class="modal-btn modal-btn--si" id="modalSi">Sí</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  /* ══ LAYOUT ══ */
+  .perfil-main {
+    width: 100%;
+    min-height: calc(100vh - 80px);
+    background-color: #042F40;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 24px 64px;
+    box-sizing: border-box;
+  }
+
+  .perfil-wrapper {
+    width: 100%;
+    max-width: 1000px;
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+  }
+
+  /* ══ SIDEBAR ══ */
+  .sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    background-color: #042F40;
+    border: 1px solid rgba(12, 242, 242, 0.25);
+    border-radius: 20px;
+    padding: 36px 20px 28px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .avatar-box {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: #b0c4cc;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .avatar-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .sidebar-name {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #0CF2F2;
+    margin: 0;
+    text-align: center;
+  }
+
+  /* Badge plan: efecto metálico igual a los marcos de planes */
+  .sidebar-plan {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #042F40;
+    /* Marco metálico: gradiente diagonal con destellos blancos y cyan */
+    background: linear-gradient(135deg,
+      #0CF2F2 0%,
+      #ffffff 20%,
+      #0CF2F2 50%,
+      #ffffff 80%,
+      #0CF2F2 100%
+    );
+    border-radius: 50px;
+    padding: 10px 0;
+    display: block;
+    text-align: center;
+    width: 100%;
+    text-decoration: none;
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+    box-shadow: 0 0 14px rgba(12,242,242,0.4);
+  }
+  .sidebar-plan:hover {
+    transform: scale(1.03);
+    box-shadow: 0 0 28px 6px rgba(12,242,242,0.6);
+  }
+
+  .sidebar-nav {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  .sidebar-btn {
+    width: 100%;
+    background: transparent;
+    border: 1px solid rgba(12, 242, 242, 0.15);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-family: 'Creato Display', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(12, 242, 242, 0.45);
+    cursor: pointer;
+    text-align: center;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+  }
+
+  .sidebar-btn:hover {
+    background: rgba(12, 242, 242, 0.06);
+    color: rgba(12, 242, 242, 0.8);
+    border-color: rgba(12, 242, 242, 0.35);
+  }
+
+  .sidebar-btn.active {
+    background: rgba(12, 242, 242, 0.08);
+    color: #0CF2F2;
+    border-color: rgba(12, 242, 242, 0.5);
+    font-weight: 700;
+  }
+
+  .sidebar-btn--logout {
+    color: rgba(255, 95, 95, 0.5);
+    border-color: rgba(255, 95, 95, 0.15);
+    margin-top: 4px;
+  }
+
+  .sidebar-btn--logout:hover {
+    background: rgba(255, 95, 95, 0.06);
+    color: rgba(255, 95, 95, 0.85);
+    border-color: rgba(255, 95, 95, 0.35);
+  }
+
+  /* ══ PANEL ══ */
+  .panel {
+    flex: 1;
+    background-color: #042F40;
+    border: 1px solid rgba(12, 242, 242, 0.25);
+    border-radius: 20px;
+    padding: 36px 40px 40px;
+    box-sizing: border-box;
+    min-height: 500px;
+  }
+
+  .panel-content       { display: none; }
+  .panel-content.active { display: block; }
+
+  .panel-title {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #0CF2F2;
+    margin: 0 0 20px 0;
+  }
+
+  /* ══ MENSAJES ══ */
+  .msg {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 13px;
+    border-radius: 8px;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    padding: 0 14px;
+    margin-bottom: 0;
+    transition: max-height 0.3s ease, opacity 0.3s ease, padding 0.3s ease, margin 0.3s ease;
+  }
+
+  .msg.visible {
+    max-height: 80px;
+    opacity: 1;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+  }
+
+  .msg--error   { background: rgba(255,95,95,0.1); border: 1px solid rgba(255,95,95,0.3); color: #ff5f5f; }
+  .msg--success { background: rgba(12,242,242,0.08); border: 1px solid rgba(12,242,242,0.3); color: #0CF2F2; }
+
+  /* ══ GÉNERO ══ */
+  .gender-row {
+    display: flex;
+    gap: 40px;
+    margin-bottom: 20px;
+    align-items: center;
+  }
+
+  .gender-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .radio-input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .radio-circle {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid #0CF2F2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+    transition: opacity 0.2s;
+  }
+
+  .radio-circle::after {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #0CF2F2;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .radio-input:checked ~ .radio-circle::after { opacity: 1; }
+
+  /* Género deshabilitado: opacidad reducida */
+  .gender-row.is-readonly .gender-option { cursor: default; opacity: 0.55; }
+  .gender-row.is-readonly .radio-input:checked ~ .radio-circle::after { opacity: 1; }
+
+  .gender-label {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 14px;
+    color: #0CF2F2;
+  }
+
+  /* ══ FORM ══ */
+  .perfil-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .field-label {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0CF2F2;
+  }
+
+  /* Campo base */
+  .field-input {
+    width: 100%;
+    background: rgba(4, 47, 64, 0.6);
+    border: 1px solid rgba(12, 242, 242, 0.15);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-family: 'Creato Display', sans-serif;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.5);   /* apagado en readonly */
+    outline: none;
+    box-sizing: border-box;
+    cursor: default;
+    transition: border-color 0.2s, box-shadow 0.2s, color 0.2s, background 0.2s;
+  }
+
+  .field-input::placeholder { color: rgba(12, 242, 242, 0.2); }
+
+  /* Campo editable (clase .is-editing) */
+  .field-input.is-editing {
+    background: rgba(4, 47, 64, 0.9);
+    border-color: rgba(12, 242, 242, 0.45);
+    color: #ffffff;
+    cursor: text;
+  }
+
+  .field-input.is-editing:focus {
+    border-color: #0CF2F2;
+    box-shadow: 0 0 8px rgba(12, 242, 242, 0.25);
+  }
+
+  /* ══ PASSWORD ══ */
+  .pw-wrap { position: relative; }
+  .pw-wrap .field-input { padding-right: 48px; }
+
+  .eye-btn {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    opacity: 0.4;
+    transition: opacity 0.2s;
+  }
+  .eye-btn.is-editing { opacity: 0.65; }
+  .eye-btn.is-editing:hover { opacity: 1; }
+  .eye-icon { width: 20px; height: 20px; }
+
+  /* ══ ACCIONES ══ */
+  .form-actions {
+    margin-top: 8px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .actions-read,
+  .actions-edit {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .hidden { display: none !important; }
+
+  .btn-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-family: 'Creato Display', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 13px 36px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+  }
+
+  .btn-action:hover:not(:disabled) { transform: scale(1.03); }
+  .btn-action:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  .btn-edit {
+    background-color: #0CF2F2;
+    color: #042F40;
+    box-shadow: 0 4px 20px rgba(12,242,242,0.2);
+  }
+  .btn-edit:hover:not(:disabled) { box-shadow: 0 6px 28px rgba(12,242,242,0.35); }
+
+  .btn-save {
+    background-color: #0CF2F2;
+    color: #042F40;
+    box-shadow: 0 4px 20px rgba(12,242,242,0.2);
+  }
+  .btn-save:hover:not(:disabled) { box-shadow: 0 6px 28px rgba(12,242,242,0.35); }
+
+  .btn-cancel {
+    background-color: #0CF2F2;
+    color: #042F40;
+    box-shadow: 0 4px 20px rgba(12,242,242,0.15);
+  }
+  .btn-cancel:hover:not(:disabled) { box-shadow: 0 6px 28px rgba(12,242,242,0.3); }
+
+  .btn-icon {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+
+  /* Spinner */
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(4,47,64,0.3);
+    border-top-color: #042F40;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ══ ESTADO DE CUENTA ══ */
+  .cuenta-panel-title {
+    text-align: center;
+  }
+
+  .cuenta-desc {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 13px;
+    color: rgba(12,242,242,0.6);
+    text-align: center;
+    margin: 0 0 32px 0;
+    line-height: 1.6;
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .cuenta-fechas {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 460px;
+    margin: 0 auto;
+  }
+
+  .cuenta-fecha-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .cuenta-fecha-label {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #0CF2F2;
+    text-align: center;
+  }
+
+  .cuenta-fecha-box {
+    background: rgba(4,47,64,0.8);
+    border: 1px solid rgba(12,242,242,0.15);
+    border-radius: 8px;
+    padding: 13px 20px;
+    font-family: 'Creato Display', sans-serif;
+    font-size: 15px;
+    color: rgba(255,255,255,0.75);
+    text-align: center;
+  }
+
+  /* ══ MODAL CERRAR SESIÓN ══ */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 20, 28, 0.75);
+    backdrop-filter: blur(4px);
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .modal-backdrop.hidden { display: none; }
+
+  .modal-box {
+    background: #063545;
+    border: 1px solid rgba(12,242,242,0.25);
+    border-radius: 20px;
+    padding: 40px 48px;
+    max-width: 440px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 0 60px rgba(0,0,0,0.4);
+  }
+
+  .modal-logo {
+    height: 52px;
+    width: auto;
+    object-fit: contain;
+    margin-bottom: 4px;
+  }
+
+  .modal-title {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #0CF2F2;
+    margin: 0;
+  }
+
+  .modal-text {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 14px;
+    color: rgba(12,242,242,0.65);
+    text-align: center;
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .modal-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 50px;
+    border: none;
+    font-family: 'Creato Display', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .modal-btn:hover { transform: scale(1.02); }
+
+  .modal-btn--no {
+    background: rgba(12,242,242,0.08);
+    border: 1px solid rgba(12,242,242,0.25);
+    color: rgba(12,242,242,0.7);
+  }
+
+  .modal-btn--no:hover {
+    background: rgba(12,242,242,0.14);
+    color: #0CF2F2;
+  }
+
+  .modal-btn--si {
+    background: #0CF2F2;
+    color: #042F40;
+    box-shadow: 0 4px 20px rgba(12,242,242,0.25);
+  }
+
+  .modal-btn--si:hover {
+    box-shadow: 0 6px 28px rgba(12,242,242,0.4);
+  }
+
+  /* ══ RESPONSIVE ══ */
+  @media (max-width: 768px) {
+    .perfil-wrapper { flex-direction: column; }
+    .sidebar        { width: 100%; }
+    .panel          { padding: 24px 20px; }
+    .form-row       { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  import { auth, logout } from '../services/firebaseAuthentication/auth';
+  import { onAuthStateChanged, updateProfile, updatePassword } from 'firebase/auth';
+  import { getFirestore, doc, getDoc, setDoc } from 'firebase/firestore';
+  import app from '../services/firebase';
+
+  var db = getFirestore(app);
+
+  // Snapshot de los valores originales para cancelar
+  var originalValues = {};
+
+  function init() {
+    var form           = document.getElementById('perfilForm');
+    var nombresInput   = document.getElementById('nombresInput');
+    var apellidosInput = document.getElementById('apellidosInput');
+    var emailInput     = document.getElementById('emailInput');
+    var passInput      = document.getElementById('passInput');
+    var celularInput   = document.getElementById('celularInput');
+    var paisInput      = document.getElementById('paisInput');
+    var submitBtn      = document.getElementById('submitBtn');
+    var submitLabel    = document.getElementById('submitLabel');
+    var submitSpinner  = document.getElementById('submitSpinner');
+    var saveIcon       = document.getElementById('saveIcon');
+    var errorMsg       = document.getElementById('errorMsg');
+    var successMsg     = document.getElementById('successMsg');
+    var sidebarName    = document.getElementById('sidebarName');
+    var sidebarPlan    = document.getElementById('sidebarPlan');
+    var sidebarLogout  = document.getElementById('sidebarLogout');
+    var togglePass     = document.getElementById('togglePass');
+    var eyeIcon        = document.getElementById('eyeIcon');
+    var btnEditar      = document.getElementById('btnEditar');
+    var btnCancelar    = document.getElementById('btnCancelar');
+    var actionsRead    = document.getElementById('actionsRead');
+    var actionsEdit    = document.getElementById('actionsEdit');
+    var genderRow      = document.querySelector('.gender-row');
+
+    var allInputs = [nombresInput, apellidosInput, passInput, celularInput, paisInput];
+    var isEditing = false;
+
+    if (!form) return;
+
+    // ── Helpers ──
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorMsg.classList.add('visible');
+      successMsg.classList.remove('visible');
+    }
+
+    function showSuccess(msg) {
+      successMsg.textContent = msg;
+      successMsg.classList.add('visible');
+      errorMsg.classList.remove('visible');
+      setTimeout(function() { successMsg.classList.remove('visible'); }, 3000);
+    }
+
+    function clearMsgs() {
+      errorMsg.classList.remove('visible');
+      successMsg.classList.remove('visible');
+    }
+
+    function setLoading(on) {
+      submitBtn.disabled = on;
+      submitLabel.classList.toggle('hidden', on);
+      submitSpinner.classList.toggle('hidden', !on);
+      saveIcon.classList.toggle('hidden', on);
+    }
+
+    // ── Activar modo edición ──
+    function enableEditing() {
+      isEditing = true;
+
+      // Guardar snapshot de valores actuales
+      originalValues = {
+        nombres   : nombresInput.value,
+        apellidos : apellidosInput.value,
+        pass      : '',
+        celular   : celularInput.value,
+        pais      : paisInput.value,
+        genero    : document.querySelector('input[name="genero"]:checked')?.value || 'masculino',
+      };
+
+      // Quitar readonly de todos los inputs editables
+      allInputs.forEach(function(input) {
+        input.removeAttribute('readonly');
+        input.classList.add('is-editing');
+      });
+
+      // Habilitar radios de género
+      document.querySelectorAll('input[name="genero"]').forEach(function(r) {
+        r.disabled = false;
+      });
+      genderRow.classList.remove('is-readonly');
+
+      // Habilitar ojito
+      togglePass.classList.add('is-editing');
+
+      // Intercambiar botones
+      actionsRead.classList.add('hidden');
+      actionsEdit.classList.remove('hidden');
+
+      // Limpiar campo contraseña al editar
+      passInput.value = '';
+      passInput.placeholder = 'Nueva contraseña (dejar vacío para no cambiar)';
+    }
+
+    // ── Desactivar modo edición ──
+    function disableEditing() {
+      isEditing = false;
+
+      allInputs.forEach(function(input) {
+        input.setAttribute('readonly', '');
+        input.classList.remove('is-editing');
+      });
+
+      document.querySelectorAll('input[name="genero"]').forEach(function(r) {
+        r.disabled = true;
+      });
+      genderRow.classList.add('is-readonly');
+
+      togglePass.classList.remove('is-editing');
+
+      actionsEdit.classList.add('hidden');
+      actionsRead.classList.remove('hidden');
+
+      passInput.type = 'password';
+      eyeIcon.src = '/login-register/ojo-novisible.svg';
+      passInput.placeholder = '••••••••';
+    }
+
+    // ── Botón Editar ──
+    btnEditar.addEventListener('click', function() {
+      clearMsgs();
+      enableEditing();
+    });
+
+    // ── Botón Cancelar ──
+    btnCancelar.addEventListener('click', function() {
+      clearMsgs();
+      // Restaurar valores originales
+      nombresInput.value   = originalValues.nombres;
+      apellidosInput.value = originalValues.apellidos;
+      celularInput.value   = originalValues.celular;
+      paisInput.value      = originalValues.pais;
+      passInput.value      = '';
+
+      document.querySelectorAll('input[name="genero"]').forEach(function(r) {
+        r.checked = (r.value === originalValues.genero);
+      });
+
+      disableEditing();
+    });
+
+    // ── Ojito ──
+    togglePass.addEventListener('click', function() {
+      if (!isEditing) return;
+      if (passInput.type === 'password') {
+        passInput.type = 'text';
+        eyeIcon.src = '/login-register/ojo-visible.svg';
+      } else {
+        passInput.type = 'password';
+        eyeIcon.src = '/login-register/ojo-novisible.svg';
+      }
+    });
+
+    // ── Navegación sidebar ──
+    document.querySelectorAll('.sidebar-btn[data-panel]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var panel = btn.getAttribute('data-panel');
+        document.querySelectorAll('.sidebar-btn[data-panel]').forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        document.querySelectorAll('.panel-content').forEach(function(p) { p.classList.remove('active'); });
+        var target = document.getElementById('panel-' + panel);
+        if (target) target.classList.add('active');
+      });
+    });
+
+    // ── Logout: mostrar modal de confirmación ──
+    var logoutModal = document.getElementById('logoutModal');
+    var modalNo     = document.getElementById('modalNo');
+    var modalSi     = document.getElementById('modalSi');
+
+    sidebarLogout.addEventListener('click', function() {
+      logoutModal.classList.remove('hidden');
+    });
+
+    modalNo.addEventListener('click', function() {
+      logoutModal.classList.add('hidden');
+    });
+
+    logoutModal.addEventListener('click', function(e) {
+      if (e.target === logoutModal) logoutModal.classList.add('hidden');
+    });
+
+    modalSi.addEventListener('click', async function() {
+      try {
+        await logout();
+        window.location.href = '/';
+      } catch (e) {
+        console.error('Error al cerrar sesión', e);
+      }
+    });
+
+    // ── Cargar datos ──
+    onAuthStateChanged(auth, async function(user) {
+      if (!user) { window.location.href = '/login'; return; }
+
+      emailInput.value = user.email || '';
+
+      // Sidebar: mostrar solo primer nombre y primer apellido
+      if (sidebarName) {
+        // Primero intentar desde Firestore (se actualiza después)
+        // Por ahora usar displayName como fallback
+        if (user.displayName) {
+          var dnParts = user.displayName.split(' ');
+          sidebarName.textContent = dnParts[0] || user.displayName;
+        }
+      }
+
+
+      try {
+        var snap = await getDoc(doc(db, 'users', user.uid));
+        if (snap.exists()) {
+          var data = snap.data();
+          // Cargar nombres y apellidos desde campos separados
+          if (data.nombres)   nombresInput.value   = data.nombres;
+          if (data.apellidos) apellidosInput.value = data.apellidos;
+          // Fallback: si no hay campos separados, usar displayName
+          if (!data.nombres && user.displayName) {
+            nombresInput.value   = user.displayName;
+            apellidosInput.value = '';
+          }
+          // Sidebar: primer nombre + primer apellido
+          if (sidebarName) {
+            var primerNombre   = (data.nombres   || '').split(' ')[0];
+            var primerApellido = (data.apellidos || '').split(' ')[0];
+            if (primerNombre) {
+              sidebarName.textContent = primerApellido
+                ? primerNombre + ' ' + primerApellido
+                : primerNombre;
+            }
+          }
+          if (data.celular) celularInput.value = data.celular;
+          if (data.pais)    paisInput.value    = data.pais;
+          if (data.genero) {
+            document.querySelectorAll('input[name="genero"]').forEach(function(r) {
+              r.checked = (r.value === data.genero);
+            });
+          }
+          if (data.plan) {
+            if (sidebarPlan) sidebarPlan.textContent = data.plan;
+          }
+          // Fechas de suscripción
+          var cuentaInicio = document.getElementById('cuentaInicio');
+          var cuentaFin    = document.getElementById('cuentaFin');
+          if (data.inicioSuscripcion && cuentaInicio) {
+            var fInicio = new Date(data.inicioSuscripcion);
+            cuentaInicio.textContent = fInicio.toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' });
+          }
+          if (data.finSuscripcion && cuentaFin) {
+            var fFin = new Date(data.finSuscripcion);
+            cuentaFin.textContent = fFin.toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' });
+          }
+        }
+      } catch (e) {
+        console.warn('No se pudieron cargar datos extra:', e);
+      }
+
+      // Marcar género readonly visualmente tras cargar
+      genderRow.classList.add('is-readonly');
+    });
+
+    // ── Guardar cambios ──
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      clearMsgs();
+
+      var user = auth.currentUser;
+      if (!user) { showError('No hay sesión activa.'); return; }
+
+      var nombre   = nombresInput.value.trim();
+      var apellido = apellidosInput.value.trim();
+      var celular  = celularInput.value.trim();
+      var pais     = paisInput.value.trim();
+      var newPass  = passInput.value;
+      var generoEl = document.querySelector('input[name="genero"]:checked');
+      var genero   = generoEl ? generoEl.value : 'masculino';
+
+      if (!nombre || !apellido) { showError('El nombre y apellido son obligatorios.'); return; }
+
+      setLoading(true);
+
+      try {
+        var fullName = nombre + ' ' + apellido;
+        await updateProfile(user, { displayName: fullName });
+        if (sidebarName) sidebarName.textContent = fullName;
+
+        if (newPass) {
+          if (newPass.length < 6) { showError('La contraseña debe tener al menos 6 caracteres.'); setLoading(false); return; }
+          await updatePassword(user, newPass);
+        }
+
+        await setDoc(doc(db, 'users', user.uid), { nombres: nombre, apellidos: apellido, celular, pais, genero, email: user.email }, { merge: true });
+
+        showSuccess('¡Datos actualizados correctamente!');
+        disableEditing();
+
+      } catch (e) {
+        if (e.code === 'auth/requires-recent-login') {
+          showError('Por seguridad, cierra sesión, vuelve a iniciarla y edita de nuevo.');
+        } else {
+          showError('Error al guardar: ' + (e.message || 'Intenta de nuevo.'));
+        }
+      } finally {
+        setLoading(false);
+      }
+    });
+  }
+
+  document.addEventListener('astro:page-load', init);
+  init();
+</script>

@@ -1,0 +1,256 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/landing/Header.astro';
+import Footer from '../../components/landing/Footer.astro';
+
+import { getFirestore, collection, getDocs } from 'firebase/firestore';
+import app from '../../services/firebase';
+
+export async function getStaticPaths() {
+  const db = getFirestore(app);
+  const querySnapshot = await getDocs(collection(db, 'courses'));
+  
+  return querySnapshot.docs.map((doc) => {
+    const data = doc.data();
+    return {
+      params: { slug: data.slug || doc.id },
+      props: { curso: data },
+    };
+  });
+}
+
+const { curso } = Astro.props;
+const themeColor = curso.color || '#0CF2F2';
+---
+
+<Layout title={`${curso.title} - Caja Fuerte`}>
+  <Header />
+
+  <main 
+    class="main" 
+    id="course-container"
+    data-slug={curso.slug}
+    data-color={themeColor}
+    data-lessons={JSON.stringify(curso.lessons || [])}
+    style={`--theme: ${themeColor};`}
+  >
+    <div class="wrapper">
+      <h1 class="titulo">{curso.title}</h1>
+      <p class="subtitulo">Visualiza las clases en la parte izquierda y adquiere esos conocimientos</p>
+
+      <div class="layout">
+        <aside class="sidebar">
+          <button class="btn-prep" style={`background: ${themeColor}; color: #042F40;`}>
+            Preparación
+          </button>
+
+          <div class="prog-wrap">
+            <span class="prog-lbl">Completadas</span>
+            <div class="prog-row">
+              <div class="prog-sq"></div>
+              <div class="prog-track">
+                <div id="progFill" class="prog-fill"></div>
+              </div>
+            </div>
+            <span id="progNum" class="prog-num">0/0</span>
+          </div>
+
+          <div class="clases-wrap">
+            <span class="clases-lbl">Clases</span>
+            <div id="clasesList" class="clases-list">
+              </div>
+          </div>
+        </aside>
+
+        <section class="video-sec">
+          <div class="video-outer">
+            <div class="video-inner">
+              <div id="videoEmpty" class="video-empty">
+                <span class="video-txt">Selecciona una clase para comenzar</span>
+              </div>
+              <iframe
+                id="videoFrame"
+                class="video-frame"
+                frameborder="0"
+                allowfullscreen
+              ></iframe>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  /* (Mantén tus estilos CSS anteriores aquí exactamente igual) */
+  .main { width: 100%; min-height: calc(100vh - 80px); background: #042F40; padding: 40px 24px 72px; box-sizing: border-box; }
+  .wrapper { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+  .titulo { font-family: 'Creato Display', sans-serif; font-size: 32px; font-weight: 700; color: var(--theme); text-align: center; margin: 0; }
+  .subtitulo { font-family: 'Creato Display', sans-serif; font-size: 14px; color: white; opacity: 0.7; text-align: center; margin: -15px 0 0 0; }
+  .layout { display: flex; gap: 24px; align-items: flex-start; }
+  .sidebar { width: 320px; flex-shrink: 0; background: #01222F; border-radius: 16px; padding: 20px 16px; display: flex; flex-direction: column; gap: 16px; }
+  .btn-prep { width: 100%; font-family: 'Creato Display', sans-serif; font-size: 15px; font-weight: 800; border: none; border-radius: 8px; padding: 14px; cursor: pointer; text-transform: uppercase; }
+  .prog-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; background: rgba(255,255,255,0.03); padding: 12px; border-radius: 10px; }
+  .prog-lbl { font-family: 'Creato Display', sans-serif; font-size: 12px; color: rgba(255,255,255,0.5); }
+  .prog-row { display: flex; align-items: center; gap: 10px; width: 100%; }
+  .prog-sq { width: 24px; height: 24px; background: #ffffff; border-radius: 6px; }
+  .prog-track { flex: 1; height: 14px; background: rgba(255,255,255,0.1); border-radius: 20px; overflow: hidden; display: flex; justify-content: flex-end; }
+  .prog-fill { height: 100%; background: #052a36; width: 100%; transition: width 0.6s ease; }
+  .prog-num { font-family: 'Creato Display', sans-serif; font-size: 13px; font-weight: 700; color: var(--theme); }
+  .clases-list { display: flex; flex-direction: column; gap: 8px; height: 400px; overflow-y: auto; padding-right: 8px; }
+  .clases-list::-webkit-scrollbar { width: 4px; }
+  .clases-list::-webkit-scrollbar-thumb { background: var(--theme); border-radius: 10px; }
+  .video-sec { flex: 1; }
+  .video-outer { background: #01222F; border-radius: 20px; padding: 16px; }
+  .video-inner { width: 100%; aspect-ratio: 16 / 9; background: #06757D; border-radius: 12px; position: relative; display: flex; align-items: center; justify-content: center; }
+  .video-empty { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+  .video-txt { font-family: 'Creato Display', sans-serif; font-size: 16px; color: rgba(255,255,255,0.4); }
+  .video-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: none; display: none; }
+  @media (max-width: 900px) { .layout { flex-direction: column; } .sidebar { width: 100%; } }
+</style>
+
+<script>
+  import { auth } from '../../services/firebaseAuthentication/auth';
+  import { onAuthStateChanged } from 'firebase/auth';
+  import { getFirestore, doc, getDoc, updateDoc } from 'firebase/firestore';
+  import app from '../../services/firebase';
+
+  const db = getFirestore(app);
+  let container, COURSE_SLUG, THEME_COLOR, CLASES, TOTAL;
+  let completadas = [];
+  let currentUser = null;
+  let activaId = null;
+
+  function initData() {
+    container = document.getElementById('course-container');
+    if (!container) return;
+
+    COURSE_SLUG = container.dataset.slug;
+    THEME_COLOR = container.dataset.color;
+    CLASES = JSON.parse(container.dataset.lessons || '[]');
+    TOTAL = CLASES.length;
+  }
+
+  function crearItem(clase, index) {
+    const isDone = completadas.includes(index);
+    const isActive = activaId === index;
+
+    const wrap = document.createElement('div');
+    Object.assign(wrap.style, {
+      display: 'flex', alignItems: 'stretch', borderRadius: '8px', overflow: 'hidden',
+      cursor: 'pointer', opacity: isActive ? '1' : '0.7', transition: 'all 0.2s', flexShrink: '0'
+    });
+
+    wrap.onclick = () => selClase(index);
+
+    const num = document.createElement('div');
+    Object.assign(num.style, {
+      width: '46px', background: '#ffffff', display: 'flex', alignItems: 'center',
+      justifyContent: 'center', fontSize: '15px', fontWeight: '800', color: '#042F40'
+    });
+    num.textContent = index + 1;
+
+    const inner = document.createElement('div');
+    Object.assign(inner.style, {
+      flex: '1', padding: '12px', background: isActive ? '#0a8a93' : '#06757D',
+      display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px'
+    });
+
+    const titulo = document.createElement('span');
+    Object.assign(titulo.style, {
+      fontSize: '13px', color: '#ffffff', fontWeight: isActive ? '700' : '500',
+      whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
+    });
+    titulo.textContent = clase.title;
+
+    const check = document.createElement('div');
+    Object.assign(check.style, {
+      width: '20px', height: '20px', borderRadius: '50%',
+      border: isDone ? `1.5px solid ${THEME_COLOR}` : '1.5px solid rgba(255,255,255,0.3)',
+      background: isDone ? THEME_COLOR : 'transparent',
+      display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: '0'
+    });
+
+    if (isDone) {
+      check.innerHTML = `<svg width="10" height="8" viewBox="0 0 12 10" fill="none"><path d="M1 5L4.5 8.5L11 1" stroke="#042F40" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    }
+
+    inner.appendChild(titulo);
+    inner.appendChild(check);
+    wrap.appendChild(num);
+    wrap.appendChild(inner);
+    return wrap;
+  }
+
+  function renderClases() {
+    const list = document.getElementById('clasesList');
+    if (!list) return;
+    list.innerHTML = '';
+    CLASES.forEach((clase, index) => {
+      list.appendChild(crearItem(clase, index));
+    });
+  }
+
+  function renderProgreso() {
+    const count = completadas.length;
+    const pct = TOTAL > 0 ? Math.round((count / TOTAL) * 100) : 0;
+    const fill = document.getElementById('progFill');
+    const num = document.getElementById('progNum');
+    if (fill) fill.style.width = (100 - pct) + '%';
+    if (num) num.textContent = `${count}/${TOTAL}`;
+  }
+
+  async function selClase(index) {
+    activaId = index;
+    const clase = CLASES[index];
+    renderClases();
+
+    const empty = document.getElementById('videoEmpty');
+    const frame = document.getElementById('videoFrame') as HTMLIFrameElement;
+
+    if (clase && (clase.videoUrl || clase.video)) {
+      frame.src = clase.videoUrl || clase.video;
+      empty.style.display = 'none';
+      frame.style.display = 'block';
+    } else {
+      empty.style.display = 'flex';
+      frame.style.display = 'none';
+    }
+
+    if (currentUser && !completadas.includes(index)) {
+      completadas.push(index);
+      renderProgreso();
+      renderClases();
+      
+      const userRef = doc(db, 'users', currentUser.uid);
+      const snap = await getDoc(userRef);
+      const currentProgreso = snap.data().progreso || {};
+      currentProgreso[COURSE_SLUG] = completadas;
+      await updateDoc(userRef, { progreso: currentProgreso });
+    }
+  }
+
+  function setup() {
+    initData();
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return;
+      currentUser = user;
+      try {
+        const snap = await getDoc(doc(db, 'users', user.uid));
+        if (snap.exists()) {
+          const data = snap.data();
+          completadas = (data.progreso && data.progreso[COURSE_SLUG]) || [];
+        }
+      } catch(e) { console.error(e); }
+      renderClases();
+      renderProgreso();
+    });
+  }
+
+  // Ejecutar al cargar la página y en transiciones de Astro
+  document.addEventListener('astro:page-load', setup);
+  setup();
+</script>

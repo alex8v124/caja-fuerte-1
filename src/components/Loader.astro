@@ -1,0 +1,53 @@
+---
+// src/components/Loader.astro
+---
+
+<div id="login-loader" class="fixed inset-0 z-[9999] bg-[#042F40] flex items-center justify-center transition-opacity duration-700 ease-in-out">
+    <img 
+        src="/caja-fuerte-celeste.png" 
+        alt="Cargando..." 
+        class="h-16 md:h-20 animate-[logoPulse_1s_ease-in-out_infinite]"
+        style="filter: brightness(0) saturate(100%) invert(80%) sepia(38%) saturate(1637%) hue-rotate(130deg) brightness(101%) contrast(101%);"
+    />
+</div>
+
+<style>
+    /* Animación personalizada de latido/escala para el logo */
+    @keyframes logoPulse {
+        0%, 100% { transform: scale(1); opacity: 1; }
+        50% { transform: scale(1.15); opacity: 0.8; }
+    }
+</style>
+
+<script>
+    function initLoader() {
+        const loader = document.getElementById('login-loader');
+        if (!loader) return;
+
+        // Verificamos si el usuario acaba de iniciar sesión
+        const justLoggedIn = sessionStorage.getItem('playLoginTransition');
+
+        if (justLoggedIn) {
+            // Si viene del login, dejamos la animación 1.5 segundos y luego desvanecemos
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                loader.style.pointerEvents = 'none';
+                sessionStorage.removeItem('playLoginTransition'); // Limpiamos para que no vuelva a salir al recargar
+                
+                // Opcional: removerlo del DOM después de que termine la transición de opacidad
+                setTimeout(() => loader.remove(), 700); 
+            }, 1500);
+        } else {
+            // Si entra directo a la página (sin logearse), ocultamos el loader instantáneamente
+            loader.style.display = 'none';
+        }
+    }
+
+    // Ejecutar al cargar la página
+    document.addEventListener('astro:page-load', initLoader);
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initLoader);
+    } else {
+        initLoader();
+    }
+</script>

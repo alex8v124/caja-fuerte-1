@@ -1,5 +1,5 @@
 <script lang="ts">
-    import type { Bonus } from "../../../data/bonuses";
+    import type { Bonus } from "../../data/bonuses";
     export let bonus: Bonus;
 </script>
 

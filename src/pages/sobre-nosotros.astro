@@ -1,0 +1,253 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/landing/Header.astro';
+import Footer from '../components/landing/Footer.astro';
+---
+
+<Layout title="Sobre Nosotros - Caja Fuerte">
+  <Header />
+
+  <main class="sn-main">
+
+    <!-- ══════════════════════════
+         QUIÉNES SOMOS
+    ══════════════════════════ -->
+    <section class="sn-section">
+      <div class="quienes-card">
+        <div class="quienes-inner">
+          <p class="quienes-text">
+            Caja Fuerte es un grupo analítico que se dedica al arbitraje
+            deportivo o estudio de cuotas de diversas casas de apuestas.
+            Nos especializamos en dar la elección correcta de dos casas,
+            para depositar un monto con la finalidad de obtener una ganancia.
+          </p>
+          <img src="/logo.svg" alt="Caja Fuerte" class="quienes-logo" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════
+         CARRUSEL MISIÓN / VISIÓN
+    ══════════════════════════ -->
+    <section class="sn-section">
+      <div class="carousel-box">
+        <div class="carousel-track" id="carouselTrack">
+          <div class="carousel-slide">
+            <img src="/sobre-nosotros/mision-completa.png" alt="Misión" class="slide-img" />
+          </div>
+          <div class="carousel-slide">
+            <img src="/sobre-nosotros/vision-completa.png" alt="Visión" class="slide-img" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════
+         GIF + BOTÓN CTA
+    ══════════════════════════ -->
+    <section class="sn-section sn-section--bottom">
+      <div class="gif-box">
+        <img
+          src="/sobre-nosotros/fondo-sobrenosotros.gif"
+          alt=""
+          class="gif-bg"
+          aria-hidden="true"
+        />
+        <a href="/login" class="gif-btn">Unirse a Caja Fuerte</a>
+      </div>
+    </section>
+
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  /* ══ FONDO GENERAL ══ */
+  .sn-main {
+    width: 100%;
+    background-color: #042F40;
+  }
+
+  /* ══ CONTENEDOR BASE COMPARTIDO ══
+     Cada sección usa este patrón:
+     section > div.max-width-container
+  ══════════════════════════════════ */
+  .sn-section {
+    width: 100%;
+    padding: 0 24px 40px;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Primera sección con padding top */
+  .sn-section:first-child {
+    padding-top: 48px;
+  }
+
+  /* Última sección: más espacio abajo antes del footer */
+  .sn-section--bottom {
+    padding-bottom: 64px;
+  }
+
+  /* ══ QUIÉNES SOMOS ══ */
+  .quienes-card {
+    width: 100%;
+    max-width: 860px;
+    background-color: #0CF2F2;
+    border-radius: 20px;
+    min-height: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: default;
+  }
+
+  .quienes-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    padding: 52px;
+    text-align: center;
+    transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .quienes-card:hover .quienes-inner {
+    transform: scale(1.07);
+  }
+
+  .quienes-text {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 16px;
+    line-height: 1.75;
+    color: #042F40;
+    max-width: 560px;
+    margin: 0;
+  }
+
+  .quienes-logo {
+    height: 38px;
+    width: auto;
+    filter: brightness(0);
+  }
+
+  /* ══ CARRUSEL ══ */
+  .carousel-box {
+    width: 100%;
+    max-width: 860px;
+    border: 1px solid #0CF2F2;
+    border-radius: 20px;
+    overflow: hidden;
+  }
+
+  .carousel-track {
+    display: flex;
+    width: 200%;                 /* track = nº slides × 100% del box */
+    transition: transform 0.75s cubic-bezier(0.77, 0, 0.18, 1);
+  }
+
+  .carousel-slide {
+    width: 50%;                  /* cada slide = 100% / nº slides */
+    flex-shrink: 0;
+  }
+
+  .slide-img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* ══ GIF + BOTÓN ══ */
+  .gif-box {
+    position: relative;          /* contiene el gif y el botón */
+    width: 100%;
+    max-width: 860px;
+    min-height: 340px;
+    border-radius: 20px;
+    overflow: hidden;            /* el gif queda recortado aquí */
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .gif-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    display: block;
+  }
+
+  .gif-btn {
+    position: relative;
+    z-index: 1;                  /* por encima del gif */
+    margin-right: 48px;
+    font-family: 'Creato Display', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: #0CF2F2;
+    border: 1.5px solid #0CF2F2;
+    border-radius: 10px;
+    padding: 14px 36px;
+    text-decoration: none;
+    background: transparent;
+    white-space: nowrap;
+    transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+    box-shadow: 0 0 20px rgba(12, 242, 242, 0.2);
+  }
+
+  .gif-btn:hover {
+    background: #0CF2F2;
+    color: #042F40;
+    transform: scale(1.04);
+  }
+
+  /* ══ RESPONSIVE ══ */
+  @media (max-width: 640px) {
+    .quienes-inner  { padding: 36px 24px; }
+    .gif-box        { justify-content: center; min-height: 220px; }
+    .gif-btn        { margin-right: 0; }
+  }
+</style>
+
+<script>
+  function initCarousel() {
+    const track = document.getElementById('carouselTrack') as HTMLElement | null;
+    if (!track) return;
+
+    const slides = track.querySelectorAll('.carousel-slide');
+    const total  = slides.length;
+    let current  = 0;
+    let timer: ReturnType<typeof setInterval>;
+
+    function goTo(index: number) {
+      current = index % total;
+      if (track) {
+        track.style.transform = `translateX(-${current * 50}%)`; // 50% del track = 1 slide
+      }
+    }
+
+    function startTimer() {
+      timer = setInterval(() => goTo(current + 1), 3000);
+    }
+
+    function stopTimer() {
+      clearInterval(timer);
+    }
+
+    // Pausar al hover
+    track.closest('.carousel-box')?.addEventListener('mouseenter', stopTimer);
+    track.closest('.carousel-box')?.addEventListener('mouseleave', startTimer);
+
+    startTimer();
+  }
+
+  document.addEventListener('astro:page-load', initCarousel);
+  initCarousel();
+</script>

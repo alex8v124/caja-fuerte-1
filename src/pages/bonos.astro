@@ -1,0 +1,265 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/landing/Header.astro';
+import Footer from '../components/landing/Footer.astro';
+---
+
+<Layout title="Bonos - Caja Fuerte">
+  <Header />
+
+  <main class="w-full min-h-[calc(100vh-80px)] bg-[#042F40] py-10 px-4 md:px-6">
+    <div class="max-w-[1000px] mx-auto flex flex-col gap-10">
+
+      <h1 class="font-display text-[24px] font-bold text-[#0CF2F2] text-center m-0">
+        2 clases de bonos
+      </h1>
+
+      <div class="flex justify-center w-full">
+        <div class="flex w-full max-w-[700px] gap-4">
+          <button id="tab-b" class="flex-1 py-2.5 rounded-[8px] font-display text-[15px] font-bold transition-colors duration-300 border-2 border-[#0CF2F2] bg-[#0CF2F2] text-[#042F40]">
+            Bienvenida
+          </button>
+          <button id="tab-f" class="flex-1 py-2.5 rounded-[8px] font-display text-[15px] font-bold transition-colors duration-300 border-2 border-[#0CF2F2] bg-transparent text-[#0CF2F2]/70 hover:text-[#0CF2F2]">
+            Frecuentes
+          </button>
+        </div>
+      </div>
+
+      <div id="panel-b" class="flex flex-col gap-8">
+        <div class="bg-[#011B26] border border-[#0CF2F2] rounded-[12px] p-8 text-center shadow-lg">
+          <h2 class="font-display text-[22px] font-bold text-[#0CF2F2] mb-2">Bonos de bienvenida</h2>
+          <p class="font-display text-[14px] text-[#0CF2F2]/60 m-0">Utiliza nuestros bonos beneficiosos creados para potenciar tu ganancia</p>
+        </div>
+
+        <div class="bg-[#011B26] rounded-[12px] p-6 flex flex-col gap-4 shadow-lg">
+          <div class="flex items-center gap-2">
+            <span class="font-display text-[16px] font-bold text-[#0CF2F2]">Filtros</span>
+            <img src="/bonos/vector-filtros.svg" alt="" class="w-5 h-5 object-contain" />
+          </div>
+          <p class="font-display text-[13px] text-[#0CF2F2]/50 m-0">Escoja un grupo de bonos</p>
+          <div class="flex flex-wrap gap-3" id="pills-container">
+            <button class="pill active border-[#0CF2F2] bg-[#0CF2F2] text-[#042F40]" data-f="todos">Todos</button>
+            <button class="pill inactive border-[#2DFF8C] text-[#2DFF8C]" data-f="apuestas-gratuitas">Apuestas gratuitas</button>
+            <button class="pill inactive border-[#FF62FF] text-[#FF62FF]" data-f="combinada">Combinada</button>
+            <button class="pill inactive border-[#FF9B70] text-[#FF9B70]" data-f="reembolso">Reembolso</button>
+            <button class="pill inactive border-[#228DFF] text-[#228DFF]" data-f="rollover">Rollover</button>
+          </div>
+        </div>
+
+        <div id="grid-b" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
+          <div class="col-span-full flex flex-col items-center justify-center py-16 gap-4 text-[#0CF2F2]/50">
+            <div class="w-8 h-8 border-4 border-[#0CF2F2]/20 border-t-[#0CF2F2] rounded-full animate-spin"></div>
+            <p class="font-display text-[14px]">Cargando bonos...</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-f" class="hidden flex-col gap-8">
+        <div class="bg-[#011B26] rounded-[16px] p-6 md:p-8 flex flex-col items-center shadow-2xl relative">
+          <div class="flex items-center justify-center gap-4 md:gap-6 mb-6">
+            <button id="cal-prev" class="w-8 h-8 rounded-full bg-[#0CF2F2] flex items-center justify-center hover:scale-110 transition-transform shadow-[0_0_10px_rgba(12,242,242,0.3)]">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="#042F40" class="w-4 h-4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+              </svg>
+            </button>
+            <span id="cal-rango" class="font-display text-[16px] md:text-[18px] font-bold text-[#0CF2F2]">Cargando fechas...</span>
+            <button id="cal-next" class="w-8 h-8 rounded-full bg-[#0CF2F2] flex items-center justify-center hover:scale-110 transition-transform shadow-[0_0_10px_rgba(12,242,242,0.3)]">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="#042F40" class="w-4 h-4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="flex rounded-full border-2 border-[#0CF2F2] overflow-hidden mb-8 shadow-lg">
+            <div class="px-5 py-2 font-display text-[14px] text-[#0CF2F2] bg-transparent flex items-center gap-1">
+              Bonos: <span id="cal-total-bonos" class="font-bold">0</span>
+            </div>
+            <div class="px-5 py-2 font-display text-[14px] font-bold text-[#042F40] bg-[#0CF2F2] flex items-center gap-1">
+              Ganancia: <span id="cal-total-gan">S/. 0</span>
+            </div>
+          </div>
+
+          <p class="font-display text-[14px] text-[#0CF2F2] mb-3">Seleccione la categoría</p>
+          <div class="flex flex-wrap justify-center gap-3" id="cal-cats-container">
+            <button class="cal-cat active px-6 py-2 rounded-full border border-[#0CF2F2] bg-[#0CF2F2] text-[#042F40] font-display text-[13px] font-bold transition-all">Apuestas gratuitas</button>
+            <button class="cal-cat inactive px-6 py-2 rounded-full border border-[#0CF2F2] bg-transparent text-[#0CF2F2] font-display text-[13px] font-bold transition-all hover:bg-[#0CF2F2]/10" data-cat="giros-gratis">Giros Gratis</button>
+            <button class="cal-cat inactive px-6 py-2 rounded-full border border-[#0CF2F2] bg-transparent text-[#0CF2F2] font-display text-[13px] font-bold transition-all hover:bg-[#0CF2F2]/10" data-cat="supercuotas">Grande cuotas</button>
+          </div>
+        </div>
+
+        <div class="w-full overflow-x-auto rounded-[12px] border border-[#0CF2F2] bg-[#011B26]">
+          <table class="w-full min-w-[700px] border-collapse table-fixed" id="cal-table">
+            <thead>
+              <tr id="cal-head-row"></tr>
+            </thead>
+            <tbody id="cal-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .pill { font-family:'Creato Display',sans-serif; font-size:13px; font-weight:600; padding:6px 18px; border-radius:4px; border-width:1.5px; cursor:pointer; transition:all 0.2s; }
+  .pill.inactive { background:transparent; opacity:0.6; }
+  .pill.inactive:hover { opacity:1; }
+  #cal-table th, #cal-table td { border-right: 1px solid #0CF2F2; border-bottom: 1px solid #0CF2F2; }
+  #cal-table th:last-child, #cal-table td:last-child { border-right: none; }
+  #cal-table tr:last-child td { border-bottom: none; }
+</style>
+
+<script>
+  import { getBonuses } from '../services/firebaseFirestore/bonuses';
+  import { getCalendarEvents } from '../services/firebaseFirestore/calendar';
+
+  let allBonuses = [];
+  let allCalendarEvents = [];
+  let currentTab = 'b';
+  let currentFilter = 'todos';
+  let semanaOffset = 0;
+  let currentCalCategory = 'apuesta_gratis';
+
+  const TYPE_COLORS = { free_bet: '#2DFF8C', welcome: '#0CF2F2', combined: '#FF62FF', cashback: '#FF9B70', rollover: '#228DFF' };
+  const TYPE_TO_CAT = { free_bet: 'apuestas-gratuitas', welcome: 'apuestas-gratuitas', combined: 'combinada', cashback: 'reembolso', rollover: 'rollover' };
+  const CAL_COLORS = { 'apuesta_gratis': '#0CF2F2', 'giros_gratis': '#FF62FF', 'supercuotas': '#FF9B70' };
+  const DIAS_ES = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const MESES_ES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+  function initTabs() {
+    const btnB = document.getElementById('tab-b');
+    const btnF = document.getElementById('tab-f');
+    const panelB = document.getElementById('panel-b');
+    const panelF = document.getElementById('panel-f');
+    const setActive = (btn, panel) => { btn.className = "flex-1 py-2.5 rounded-[8px] font-display text-[15px] font-bold transition-colors duration-300 border-2 border-[#0CF2F2] bg-[#0CF2F2] text-[#042F40]"; panel.style.display = 'flex'; };
+    const setInactive = (btn, panel) => { btn.className = "flex-1 py-2.5 rounded-[8px] font-display text-[15px] font-bold transition-colors duration-300 border-2 border-[#0CF2F2] bg-transparent text-[#0CF2F2]/70 hover:text-[#0CF2F2]"; panel.style.display = 'none'; };
+    btnB.addEventListener('click', () => { currentTab = 'b'; setActive(btnB, panelB); setInactive(btnF, panelF); });
+    btnF.addEventListener('click', () => { currentTab = 'f'; setActive(btnF, panelF); setInactive(btnB, panelB); renderCalendario(); });
+  }
+
+  function initFiltrosBienvenida() {
+    const pills = document.querySelectorAll('#pills-container .pill');
+    pills.forEach(pill => {
+      pill.addEventListener('click', (e) => {
+        pills.forEach(p => { p.classList.remove('active', 'bg-[#0CF2F2]', 'bg-[#2DFF8C]', 'bg-[#FF62FF]', 'bg-[#FF9B70]', 'bg-[#228DFF]', 'text-[#042F40]'); p.classList.add('inactive'); if(p.dataset.f === 'todos') p.style.color = '#0CF2F2'; if(p.dataset.f === 'apuestas-gratuitas') p.style.color = '#2DFF8C'; if(p.dataset.f === 'combinada') p.style.color = '#FF62FF'; if(p.dataset.f === 'reembolso') p.style.color = '#FF9B70'; if(p.dataset.f === 'rollover') p.style.color = '#228DFF'; });
+        const target = e.target; target.classList.remove('inactive'); target.classList.add('active', 'text-[#042F40]'); target.style.color = '#042F40';
+        if(target.dataset.f === 'todos') target.classList.add('bg-[#0CF2F2]'); if(target.dataset.f === 'apuestas-gratuitas') target.classList.add('bg-[#2DFF8C]'); if(target.dataset.f === 'combinada') target.classList.add('bg-[#FF62FF]'); if(target.dataset.f === 'reembolso') target.classList.add('bg-[#FF9B70]'); if(target.dataset.f === 'rollover') target.classList.add('bg-[#228DFF]');
+        currentFilter = target.dataset.f; renderGridBienvenida();
+      });
+    });
+  }
+
+  function renderGridBienvenida() {
+    const grid = document.getElementById('grid-b');
+    if (!grid) return;
+    let filtered = allBonuses;
+    if (currentFilter !== 'todos') filtered = allBonuses.filter(b => (TYPE_TO_CAT[b.type] || 'apuestas-gratuitas') === currentFilter);
+    if (filtered.length === 0) { grid.innerHTML = '<div class="col-span-full text-center py-10 text-[#0CF2F2]/50 font-display">No se encontraron bonos.</div>'; return; }
+    grid.innerHTML = filtered.map(bonus => {
+      const c = TYPE_COLORS[bonus.type] || '#0CF2F2';
+      const logo = bonus.logo ? `<img src="${bonus.logo}" alt="logo" class="w-full h-full object-cover block" />` : `<span class="font-display font-bold text-white text-[20px]">${(bonus.title||'').substring(0,2).toUpperCase()}</span>`;
+      return `<div class="bg-[#011B26] border border-[#0CF2F2]/10 rounded-[12px] p-4 flex flex-col items-center gap-3 cursor-pointer hover:border-[${c}] hover:shadow-[0_0_15px_rgba(12,242,242,0.15)] transition-all" onclick="window.location.href='/bonos/${bonus.slug||''}'"><div class="w-16 h-16 rounded-[12px] overflow-hidden bg-white/5 flex items-center justify-center flex-shrink-0">${logo}</div><p class="font-display text-[12px] font-bold text-center m-0" style="color: ${c}; line-height: 1.2;">${bonus.title}</p><div class="w-full flex rounded-[6px] border overflow-hidden mt-1" style="border-color: ${c};"><div class="flex-1 bg-[#011B26] py-1 flex flex-col items-center justify-center" style="border-right: 1px solid ${c};"><span class="font-display text-[9px] font-bold opacity-70" style="color: ${c};">Inversión</span><span class="font-display text-[12px] font-bold" style="color: ${c};">${bonus.investment || 'S/.0'}</span></div><div class="flex-1 py-1 flex flex-col items-center justify-center" style="background-color: ${c};"><span class="font-display text-[9px] font-bold text-[#042F40] opacity-80">Ganancia</span><span class="font-display text-[12px] font-bold text-[#042F40]">${bonus.profit || 'S/.0'}</span></div></div><button class="w-full mt-1 py-2 rounded-[6px] border-2 bg-transparent font-display text-[12px] font-bold transition-transform hover:scale-[1.02]" style="border-color: ${c}; color: ${c};">Aplicar</button></div>`;
+    }).join('');
+  }
+
+  function initCalendarioControls() {
+    document.getElementById('cal-prev').addEventListener('click', () => { semanaOffset--; renderCalendario(); });
+    document.getElementById('cal-next').addEventListener('click', () => { semanaOffset++; renderCalendario(); });
+    const cats = document.querySelectorAll('#cal-cats-container .cal-cat');
+    cats.forEach(cat => {
+      cat.addEventListener('click', (e) => {
+        cats.forEach(c => { c.className = "cal-cat inactive px-6 py-2 rounded-full border border-[#0CF2F2] bg-transparent text-[#0CF2F2] font-display text-[13px] font-bold transition-all hover:bg-[#0CF2F2]/10"; });
+        const target = e.target; target.className = "cal-cat active px-6 py-2 rounded-full border border-[#0CF2F2] bg-[#0CF2F2] text-[#042F40] font-display text-[13px] font-bold transition-all";
+        const label = target.textContent.trim();
+        if(label === 'Apuestas gratuitas') currentCalCategory = 'apuesta_gratis';
+        if(label === 'Giros Gratis') currentCalCategory = 'giros_gratis';
+        if(label === 'Grande cuotas') currentCalCategory = 'supercuotas';
+        renderCalendario();
+      });
+    });
+  }
+
+  function getLunes(offset) { const hoy = new Date(); const dow = hoy.getDay(); const diffLunes = (dow === 0) ? -6 : 1 - dow; return new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + diffLunes + offset * 7); }
+
+  function renderCalendario() {
+    const lunes = getLunes(semanaOffset);
+    const domingo = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + 6, 23, 59, 59);
+    document.getElementById('cal-rango').textContent = `${lunes.getDate()} de ${MESES_ES[lunes.getMonth()]} - ${domingo.getDate()} de ${MESES_ES[domingo.getMonth()]} ${domingo.getFullYear()}`;
+    const headRow = document.getElementById('cal-head-row');
+    headRow.innerHTML = '';
+    for (let i = 0; i < 7; i++) {
+      const dia = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + i);
+      const isToday = (new Date().toDateString() === dia.toDateString());
+      const bgClass = isToday ? 'bg-[#0CF2F2] text-[#042F40]' : 'bg-transparent text-[#0CF2F2]';
+      headRow.innerHTML += `<th class="py-3 px-2 text-center border-r border-b border-[#0CF2F2] ${bgClass}"><div class="font-display text-[12px] font-bold">${DIAS_ES[dia.getDay()]}</div><div class="font-display text-[11px] font-normal">${dia.getDate()} ${MESES_ES[dia.getMonth()].toLowerCase()}</div></th>`;
+    }
+
+    const semanaData = [[], [], [], [], [], [], []];
+    let totalBonos = 0; let totalGanancia = 0;
+    const activeEvents = allCalendarEvents.filter(ev => ev.category === currentCalCategory);
+    activeEvents.forEach(ev => {
+      const [yStart, mStart, dStart] = ev.startDate.split('-'); const [yEnd, mEnd, dEnd] = ev.endDate.split('-');
+      const dtStart = new Date(yStart, mStart - 1, dStart); const dtEnd = new Date(yEnd, mEnd - 1, dEnd, 23, 59, 59);
+      if (dtEnd >= lunes && dtStart <= domingo) {
+        for (let i = 0; i < 7; i++) {
+          const currentDay = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + i);
+          if (currentDay >= dtStart && currentDay <= dtEnd) {
+            semanaData[i].push(ev); totalBonos++;
+            const num = parseFloat(ev.benefit.replace(/[^0-9.]/g, '')); if (!isNaN(num)) totalGanancia += num;
+          }
+        }
+      }
+    });
+
+    document.getElementById('cal-total-bonos').textContent = totalBonos;
+    document.getElementById('cal-total-gan').textContent = 'S/. ' + totalGanancia.toFixed(2);
+    const tbody = document.getElementById('cal-body'); tbody.innerHTML = '';
+    const maxRows = Math.max(3, ...semanaData.map(d => d.length));
+
+    for (let row = 0; row < maxRows; row++) {
+      let trHtml = '<tr>';
+      for (let col = 0; col < 7; col++) {
+        const ev = semanaData[col][row];
+        if (ev) {
+          const c = CAL_COLORS[ev.category] || '#0CF2F2';
+          const imgHtml = ev.imageUrl ? `<img src="${ev.imageUrl}" class="w-full h-full object-contain p-1" alt="logo" />` : `<div class="w-full h-full flex items-center justify-center font-bold text-[18px] text-[#042F40]">${ev.title.charAt(0).toUpperCase()}</div>`;
+          
+          // AQUÍ SE AGREGA EL ENLACE AL DETALLE ([slug].astro)
+          trHtml += `
+            <td class="p-2 align-top h-[140px] border-r border-b border-[#0CF2F2]">
+              <a href="/bonos/${ev.slug || ev.id}" class="rounded-[8px] p-2 flex flex-col items-center gap-2 shadow-md w-full h-full hover:scale-[1.03] transition-transform cursor-pointer no-underline block" style="background-color: ${c};">
+                <span class="font-display text-[11px] font-bold text-[#042F40] text-center leading-tight truncate w-full">${ev.title}</span>
+                <div class="w-10 h-10 bg-white rounded-[8px] overflow-hidden flex-shrink-0 flex items-center justify-center">
+                  ${imgHtml}
+                </div>
+                <div class="w-full flex flex-col gap-1 mt-auto">
+                  <div class="font-display text-[9px] font-bold text-center rounded-full border border-[#042F40] py-[2px]" style="color: #042F40;">
+                    Inv: S/. 10
+                  </div>
+                  <div class="font-display text-[9px] font-bold text-center rounded-full bg-[#042F40] py-[3px]" style="color: ${c};">
+                    Gan: ${ev.benefit}
+                  </div>
+                </div>
+              </a>
+            </td>
+          `;
+        } else {
+          trHtml += `<td class="p-2 border-r border-b border-[#0CF2F2]/30 h-[140px]"></td>`;
+        }
+      }
+      trHtml += '</tr>';
+      tbody.innerHTML += trHtml;
+    }
+  }
+
+  async function initAll() {
+    initTabs(); initFiltrosBienvenida(); initCalendarioControls();
+    try { allBonuses = await getBonuses(true); renderGridBienvenida(); } catch (e) { console.error(e); }
+    try { allCalendarEvents = await getCalendarEvents(); renderCalendario(); } catch (e) { console.error(e); }
+  }
+
+  document.addEventListener('astro:page-load', initAll);
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initAll); } else { initAll(); }
+</script>

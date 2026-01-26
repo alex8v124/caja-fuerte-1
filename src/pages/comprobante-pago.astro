@@ -1,0 +1,182 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/landing/Header.astro';
+import Footer from '../components/landing/Footer.astro';
+---
+
+<Layout title="Comprobante de Pago - Caja Fuerte">
+  <Header />
+
+  <main style="width:100%; min-height:calc(100vh - 80px); background-color:rgb(4,47,64); display:flex; justify-content:center; align-items:flex-start; padding:48px 24px 80px; box-sizing:border-box;">
+
+    <div style="width:100%; max-width:740px; background-color:#01222F; border-radius:16px; padding:40px 36px 36px; box-sizing:border-box; display:flex; flex-direction:column; gap:20px;">
+
+      <!-- Encabezado -->
+      <h1 style="font-family:'Creato Display',sans-serif; font-size:26px; font-weight:700; color:#0CF2F2; text-align:center; margin:0;">Comprobante de pago</h1>
+      <p style="font-family:'Creato Display',sans-serif; font-size:14px; color:rgba(12,242,242,0.6); text-align:center; margin:0 0 8px 0;">Selecciona el método que usaste y envía tu comprobante</p>
+
+      <!-- BCP -->
+      <div
+        class="metodo-card"
+        id="card-bcp"
+        data-numero="51976345445"
+        onclick="selectMetodo('bcp')"
+        style="background-color:rgb(4,47,64); border-radius:10px; padding:24px 28px; display:flex; align-items:center; justify-content:space-between; gap:24px; box-sizing:border-box; cursor:pointer; border:2px solid transparent; transition:border-color 0.25s, box-shadow 0.25s;"
+      >
+        <div style="flex:1;">
+          <p style="font-family:'Creato Display',sans-serif; font-size:15px; font-weight:700; color:#0CF2F2; margin:0 0 14px 0;">1. Vía App Banca Móvil BCP (Transferencia)</p>
+          <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px;">
+            <li style="font-family:'Creato Display',sans-serif; font-size:13px; color:rgba(12,242,242,0.6); padding-left:14px; position:relative; line-height:1.5;"><span style="position:absolute;left:0;">•</span>Envía dinero a esta cuenta <strong style="color:#0CF2F2; font-weight:600;">121212121122122221 Bill Belsuzarri</strong></li>
+            <li style="font-family:'Creato Display',sans-serif; font-size:13px; color:rgba(12,242,242,0.6); padding-left:14px; position:relative; line-height:1.5;"><span style="position:absolute;left:0;">•</span>Enviar comprobante a este <strong style="color:#0CF2F2; font-weight:700;">Numero celular 976 345 445</strong></li>
+          </ul>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:10px; flex-shrink:0;">
+          <img src="/comprobantes-pago/img-bcp.png" alt="BCP" style="width:90px; height:90px; border-radius:12px; object-fit:cover; display:block;" />
+          <span class="seleccionado-badge" id="badge-bcp" style="display:none; font-family:'Creato Display',sans-serif; font-size:11px; font-weight:700; color:#042F40; background:#0CF2F2; border-radius:50px; padding:3px 12px;">Seleccionado</span>
+        </div>
+      </div>
+
+      <!-- YAPE -->
+      <div
+        class="metodo-card"
+        id="card-yape"
+        data-numero="51976465977"
+        onclick="selectMetodo('yape')"
+        style="background-color:rgb(4,47,64); border-radius:10px; padding:24px 28px; display:flex; align-items:center; justify-content:space-between; gap:24px; box-sizing:border-box; cursor:pointer; border:2px solid transparent; transition:border-color 0.25s, box-shadow 0.25s;"
+      >
+        <div style="flex:1;">
+          <p style="font-family:'Creato Display',sans-serif; font-size:15px; font-weight:700; color:#0CF2F2; margin:0 0 14px 0;">2. Vía Yape</p>
+          <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px;">
+            <li style="font-family:'Creato Display',sans-serif; font-size:13px; color:rgba(12,242,242,0.6); padding-left:14px; position:relative; line-height:1.5;"><span style="position:absolute;left:0;">•</span>Envía dinero a este numero <strong style="color:#0CF2F2; font-weight:600;">976 465 977 Bill Belsuzarri</strong></li>
+            <li style="font-family:'Creato Display',sans-serif; font-size:13px; color:rgba(12,242,242,0.6); padding-left:14px; position:relative; line-height:1.5;"><span style="position:absolute;left:0;">•</span>Enviar comprobante a este <strong style="color:#0CF2F2; font-weight:700;">Numero celular 976 345 445</strong></li>
+          </ul>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:10px; flex-shrink:0;">
+          <img src="/comprobantes-pago/img-yape.png" alt="Yape" style="width:90px; height:90px; border-radius:12px; object-fit:cover; display:block;" />
+          <span class="seleccionado-badge" id="badge-yape" style="display:none; font-family:'Creato Display',sans-serif; font-size:11px; font-weight:700; color:#042F40; background:#0CF2F2; border-radius:50px; padding:3px 12px;">Seleccionado</span>
+        </div>
+      </div>
+
+      <!-- AGENTES BCP -->
+      <div
+        class="metodo-card"
+        id="card-agentes"
+        data-numero="51976345445"
+        onclick="selectMetodo('agentes')"
+        style="background-color:rgb(4,47,64); border-radius:10px; padding:24px 28px; display:flex; align-items:center; justify-content:space-between; gap:24px; box-sizing:border-box; cursor:pointer; border:2px solid transparent; transition:border-color 0.25s, box-shadow 0.25s;"
+      >
+        <div style="flex:1;">
+          <p style="font-family:'Creato Display',sans-serif; font-size:15px; font-weight:700; color:#0CF2F2; margin:0 0 14px 0;">3. En Agentes BCP</p>
+          <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:8px;">
+            <li style="font-family:'Creato Display',sans-serif; font-size:13px; color:rgba(12,242,242,0.6); padding-left:14px; position:relative; line-height:1.5;"><span style="position:absolute;left:0;">•</span>Envía dinero a este numero <strong style="color:#0CF2F2; font-weight:600;">121212121122122221 Bill Belsuzarri</strong></li>
+            <li style="font-family:'Creato Display',sans-serif; font-size:13px; color:rgba(12,242,242,0.6); padding-left:14px; position:relative; line-height:1.5;"><span style="position:absolute;left:0;">•</span>Envía dinero a este numero de CCI: <strong style="color:#0CF2F2; font-weight:600;">121212121122122221 Bill Belsuzarri</strong></li>
+            <li style="font-family:'Creato Display',sans-serif; font-size:13px; color:rgba(12,242,242,0.6); padding-left:14px; position:relative; line-height:1.5;"><span style="position:absolute;left:0;">•</span>Enviar comprobante a este <strong style="color:#0CF2F2; font-weight:700;">Numero celular 976 345 445</strong></li>
+          </ul>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:10px; flex-shrink:0;">
+          <img src="/comprobantes-pago/img-agentes.png" alt="Agentes BCP" style="width:90px; height:90px; border-radius:12px; object-fit:contain; background:#ffffff; padding:10px; display:block; box-sizing:border-box;" />
+          <span class="seleccionado-badge" id="badge-agentes" style="display:none; font-family:'Creato Display',sans-serif; font-size:11px; font-weight:700; color:#042F40; background:#0CF2F2; border-radius:50px; padding:3px 12px;">Seleccionado</span>
+        </div>
+      </div>
+
+      <!-- BOTÓN WHATSAPP -->
+      <div style="display:flex; flex-direction:column; align-items:center; gap:10px; padding-top:8px;">
+
+        <!-- Texto de ayuda cuando no hay selección -->
+        <p id="hint-text" style="font-family:'Creato Display',sans-serif; font-size:13px; color:rgba(12,242,242,0.45); margin:0; text-align:center;">
+          Selecciona un método de pago para continuar
+        </p>
+
+        <a
+          id="btn-wa"
+          href="#"
+          style="display:inline-flex; align-items:center; gap:10px; font-family:'Creato Display',sans-serif; font-size:15px; font-weight:600; color:#042F40; background-color:rgba(12,242,242,0.35); border-radius:10px; padding:14px 44px; text-decoration:none; box-shadow:none; transition:background 0.25s, box-shadow 0.25s, transform 0.2s; pointer-events:none; cursor:not-allowed;"
+          onmouseover="if(this.dataset.active==='1'){this.style.transform='scale(1.03)'; this.style.boxShadow='0 6px 26px rgba(12,242,242,0.4)';}"
+          onmouseout="this.style.transform='scale(1)'; this.style.boxShadow=this.dataset.active==='1'?'0 4px 18px rgba(12,242,242,0.25)':'none';"
+          data-active="0"
+        >
+          Enviar comprobante de pago
+          <img src="/comprobantes-pago/icon-whatsapp.svg" alt="WhatsApp" style="width:22px; height:22px; flex-shrink:0;" />
+        </a>
+
+        <p style="font-family:'Creato Display',sans-serif; font-size:13px; color:rgba(12,242,242,0.4); margin:0; text-align:center;">Tiempo de respuestas estimado 4 horas</p>
+      </div>
+
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  .metodo-card:hover {
+    border-color: rgba(12, 242, 242, 0.4) !important;
+    box-shadow: 0 0 16px rgba(12, 242, 242, 0.1);
+  }
+
+  .metodo-card.is-selected {
+    border-color: #0CF2F2 !important;
+    box-shadow: 0 0 20px rgba(12, 242, 242, 0.2) !important;
+  }
+</style>
+
+<script>
+  var metodos = {
+    bcp     : { numero: '51976345445', label: 'BCP Transferencia' },
+    yape    : { numero: '51976465977', label: 'Yape' },
+    agentes : { numero: '51976345445', label: 'Agentes BCP' },
+  };
+
+  var selectedMetodo = null;
+
+  function selectMetodo(key) {
+    selectedMetodo = key;
+
+    // Resetear todas las cards
+    ['bcp', 'yape', 'agentes'].forEach(function(k) {
+      var card  = document.getElementById('card-' + k);
+      var badge = document.getElementById('badge-' + k);
+      if (card)  card.classList.remove('is-selected');
+      if (badge) badge.style.display = 'none';
+    });
+
+    // Activar la seleccionada
+    var cardSel  = document.getElementById('card-' + key);
+    var badgeSel = document.getElementById('badge-' + key);
+    if (cardSel)  cardSel.classList.add('is-selected');
+    if (badgeSel) badgeSel.style.display = 'inline-block';
+
+    // Actualizar botón WhatsApp
+    var btn      = document.getElementById('btn-wa');
+    var hint     = document.getElementById('hint-text');
+    var numero   = metodos[key].numero;
+    var mensaje  = encodeURIComponent('Hola, te envío mi comprobante de pago por el método: ' + metodos[key].label);
+
+    btn.href = 'https://wa.me/' + numero + '?text=' + mensaje;
+    btn.style.backgroundColor   = '#0CF2F2';
+    btn.style.boxShadow         = '0 4px 18px rgba(12,242,242,0.25)';
+    btn.style.pointerEvents     = 'auto';
+    btn.style.cursor            = 'pointer';
+    btn.dataset.active          = '1';
+    hint.style.display          = 'none';
+  }
+
+  // Compatibilidad con Astro View Transitions
+  document.addEventListener('astro:page-load', function() {
+    selectedMetodo = null;
+    var btn  = document.getElementById('btn-wa');
+    var hint = document.getElementById('hint-text');
+    if (btn) {
+      btn.href                    = '#';
+      btn.style.backgroundColor   = 'rgba(12,242,242,0.35)';
+      btn.style.boxShadow         = 'none';
+      btn.style.pointerEvents     = 'none';
+      btn.style.cursor            = 'not-allowed';
+      btn.dataset.active          = '0';
+    }
+    if (hint) hint.style.display = 'block';
+  });
+
+  // Exponer función al scope global
+  window.selectMetodo = selectMetodo;
+</script>

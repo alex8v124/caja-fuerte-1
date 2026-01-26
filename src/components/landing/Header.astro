@@ -1,52 +1,397 @@
 ---
-import AuthButton from "./AuthButton.svelte";
+// src/components/landing/Header.astro
 ---
 
-<nav
-  class="sticky top-0 z-40 w-full backdrop-blur-md bg-white/80 dark:bg-secondary/90 border-b border-gray-100 dark:border-gray-800 transition-colors duration-300"
->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex justify-between items-center h-20">
-      <div class="flex items-center space-x-3">
-        <div
-          class="flex items-center justify-center w-10 h-10 bg-primary rounded-lg text-secondary"
-        >
-          <i class="fas fa-dumbbell text-xl transform -rotate-12"></i>
+<header class="site-header">
+  <div class="header-inner">
+
+    <!-- LOGO -->
+    <a href="/" class="header-logo">
+      <img src="/logo.svg" alt="Caja Fuerte" />
+    </a>
+
+    <!-- NAV VISITANTE (desktop) -->
+    <nav class="nav-guest" id="navGuest">
+      <div class="nav-links">
+        <a href="/planes" class="nav-link">Planes</a>
+        <a href="/sobre-nosotros" class="nav-link">Sobre nosotros</a>
+      </div>
+      <a href="/login" class="nav-cta">Empieza ahora</a>
+    </nav>
+
+    <!-- NAV AUTENTICADO (desktop) -->
+    <nav class="nav-auth" id="navAuth">
+      <div class="nav-links">
+        <a href="/calculadoras" class="nav-link">Calculadoras</a>
+        <a href="/bonos" class="nav-link">Bonos</a>
+        <a href="/cursos" class="nav-link">Cursos</a>
+        <a href="/sobre-nosotros" class="nav-link">Sobre nosotros</a>
+        <a href="/planes" class="nav-link">Planes</a>
+      </div>
+
+      <!-- Avatar + dropdown -->
+      <div class="avatar-wrap" id="avatarWrap">
+        <div class="avatar">
+          <img
+            src="/user-avatar.png"
+            alt="Perfil"
+            id="avatarImg"
+            onerror="this.src='/logo.svg'; this.style.opacity='0.4'; this.style.padding='6px';"
+          />
         </div>
-        <span
-          class="font-display font-bold text-2xl tracking-tight text-secondary dark:text-white uppercase"
-        >
-          Caja Fuerte
-        </span>
+        <div class="dropdown" id="dropdown">
+          <span class="dropdown-email" id="userEmail">Usuario</span>
+          <a href="/perfil" class="dropdown-item">Mi Perfil</a>
+          <button id="btnLogout" class="dropdown-logout">Cerrar Sesión</button>
+        </div>
       </div>
-      <div class="hidden md:flex items-center space-x-8">
-        <a
-          class="text-secondary dark:text-gray-300 hover:text-accent-orange dark:hover:text-primary font-medium transition-colors"
-          href="#">Cursos</a
-        >
-        <a
-          class="text-secondary dark:text-gray-300 hover:text-accent-orange dark:hover:text-primary font-medium transition-colors"
-          href="#">Herramientas</a
-        >
-        <a
-          class="text-secondary dark:text-gray-300 hover:text-accent-orange dark:hover:text-primary font-medium transition-colors"
-          href="#">Comunidad</a
-        >
-        <a
-          class="text-secondary dark:text-gray-300 hover:text-accent-orange dark:hover:text-primary font-medium transition-colors"
-          href="#">Sobre Nosotros</a
-        >
-      </div>
-      <div class="hidden md:flex">
-        <AuthButton client:load />
-      </div>
-      <div class="md:hidden flex items-center">
-        <button
-          class="text-secondary dark:text-white hover:text-primary focus:outline-none"
-        >
-          <i class="fas fa-bars text-2xl"></i>
-        </button>
-      </div>
-    </div>
+    </nav>
+
+    <!-- HAMBURGUESA (mobile) -->
+    <button class="hamburger" id="hamburger" aria-label="Abrir menú">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+
   </div>
-</nav>
+
+  <!-- MENÚ MOBILE -->
+  <div class="mobile-menu" id="mobileMenu">
+
+    <!-- Visitante -->
+    <nav class="mobile-nav" id="mobileNavGuest">
+      <a href="/planes" class="nav-link">Planes</a>
+      <a href="/sobre-nosotros" class="nav-link">Sobre nosotros</a>
+      <a href="/login" class="nav-cta mobile-cta">Empieza ahora</a>
+    </nav>
+
+    <!-- Autenticado -->
+    <nav class="mobile-nav" id="mobileNavAuth">
+      <a href="/calculadoras" class="nav-link">Calculadoras</a>
+      <a href="/bonos" class="nav-link">Bonos</a>
+      <a href="/cursos" class="nav-link">Cursos</a>
+      <a href="/sobre-nosotros" class="nav-link">Sobre nosotros</a>
+      <a href="/planes" class="nav-link">Planes</a>
+      <hr class="mobile-divider" />
+      <button id="mobileBtnLogout" class="dropdown-logout">Cerrar Sesión</button>
+    </nav>
+
+  </div>
+</header>
+
+<style>
+  /* ══ HEADER BASE ══ */
+  .site-header {
+    width: 100%;
+    background-color: #0CF2F2;
+    border-bottom: 2px solid #042F40;
+    position: relative;
+    z-index: 100;
+  }
+
+  .header-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 48px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0;
+  }
+
+  /* ══ LOGO ══ */
+  .header-logo {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    text-decoration: none;
+    transition: transform 0.3s ease;
+  }
+  .header-logo:hover { transform: scale(1.05); }
+  .header-logo img {
+    width: 140px;
+    height: auto;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* ══ NAV COMPARTIDO ══ */
+  .nav-guest,
+  .nav-auth {
+    display: none;
+    align-items: center;
+    flex: 1;
+    /* logo | ---links centrados--- | cta/avatar */
+    justify-content: space-between;
+    padding-left: 48px;
+  }
+
+  /* Links centrados en el espacio disponible */
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 48px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .nav-guest.is-visible,
+  .nav-auth.is-visible {
+    display: flex;
+  }
+
+  .nav-link {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: #042F40;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s, filter 0.2s;
+  }
+  .nav-link:hover {
+    color: #01151c;
+    filter: drop-shadow(0 0 4px rgba(1,21,28,0.3));
+  }
+
+  /* Botón CTA */
+  .nav-cta {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: #0CF2F2;
+    background-color: #042F40;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 10px 24px;
+    border-radius: 8px;
+    box-shadow: 0 3px 5px rgba(4,47,64,0.5);
+    transition: background 0.25s, box-shadow 0.25s;
+  }
+  .nav-cta:hover {
+    background-color: #01151c;
+    box-shadow: -5px 0 8px -1px rgba(1,21,28,0.7), 5px 0 8px -1px rgba(1,21,28,0.7);
+  }
+
+  /* ══ AVATAR + DROPDOWN ══ */
+  .avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid #042F40;
+    background: #fff;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    transition: transform 0.3s;
+  }
+  .avatar-wrap:hover .avatar { transform: scale(1.1); }
+
+  .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .dropdown {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    width: 192px;
+    background: #ffffff;
+    border: 1px solid rgba(12,242,242,0.2);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: opacity 0.25s, visibility 0.25s, transform 0.25s;
+    z-index: 200;
+  }
+
+  .avatar-wrap:hover .dropdown,
+  .avatar-wrap:focus-within .dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .dropdown-email {
+    display: block;
+    padding: 10px 16px;
+    font-family: 'Creato Display', sans-serif;
+    font-size: 13px;
+    color: rgba(4,47,64,0.5);
+    border-bottom: 1px solid #f0f0f0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .dropdown-item {
+    display: block;
+    padding: 10px 16px;
+    font-family: 'Creato Display', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: #042F40;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .dropdown-item:hover { background: rgba(12,242,242,0.1); }
+
+  .dropdown-logout {
+    display: block;
+    width: 100%;
+    padding: 10px 16px;
+    font-family: 'Creato Display', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #ef4444;
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .dropdown-logout:hover { background: #fef2f2; }
+
+  /* ══ HAMBURGUESA ══ */
+  .hamburger {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #042F40;
+    flex-shrink: 0;
+    padding: 4px;
+    transition: color 0.2s;
+  }
+  .hamburger svg { width: 32px; height: 32px; }
+  .hamburger:hover { color: #01151c; }
+
+  /* ══ MENÚ MOBILE ══ */
+  .mobile-menu {
+    display: none;
+    border-top: 1px solid rgba(4,47,64,0.2);
+    padding: 16px 24px 20px;
+  }
+  .mobile-menu.is-open { display: block; }
+
+  .mobile-nav {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding-top: 8px;
+  }
+  .mobile-nav.is-visible { display: flex; }
+
+  .mobile-cta {
+    margin-top: 8px;
+    padding: 10px 32px;
+  }
+
+  .mobile-divider {
+    width: 100%;
+    border: none;
+    border-top: 1px solid rgba(4,47,64,0.2);
+    margin: 4px 0;
+  }
+
+  /* ══ RESPONSIVE ══ */
+  @media (max-width: 767px) {
+    .nav-guest,
+    .nav-auth     { display: none !important; }
+    .hamburger    { display: flex; }
+  }
+
+  @media (min-width: 768px) {
+    .hamburger    { display: none; }
+    .mobile-menu  { display: none !important; }
+    .header-logo img { width: 187px; }
+  }
+
+  @media (max-width: 1023px) {
+    .header-inner { padding: 0 24px; }
+  }
+
+  @media (min-width: 1024px) {
+    .nav-guest,
+    .nav-auth { gap: 56px; }
+  }
+</style>
+
+<script>
+  import { auth, logout } from '../../services/firebaseAuthentication/auth';
+  import { onAuthStateChanged } from 'firebase/auth';
+
+  function initHeader() {
+    const navGuest       = document.getElementById('navGuest');
+    const navAuth        = document.getElementById('navAuth');
+    const userEmail      = document.getElementById('userEmail');
+    const btnLogout      = document.getElementById('btnLogout');
+    const hamburger      = document.getElementById('hamburger');
+    const mobileMenu     = document.getElementById('mobileMenu');
+    const mobileNavGuest = document.getElementById('mobileNavGuest');
+    const mobileNavAuth  = document.getElementById('mobileNavAuth');
+    const mobileBtnLogout = document.getElementById('mobileBtnLogout');
+
+    // ── Hamburguesa ──
+    if (hamburger && mobileMenu) {
+      hamburger.addEventListener('click', () => {
+        mobileMenu.classList.toggle('is-open');
+      });
+    }
+
+    // ── Auth state ──
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        // Desktop
+        if (navGuest) navGuest.classList.remove('is-visible');
+        if (navAuth) navAuth.classList.add('is-visible');
+        // Email en dropdown
+        if (userEmail) userEmail.textContent = user.email || 'Usuario';
+        // Mobile
+        if (mobileNavGuest) mobileNavGuest.classList.remove('is-visible');
+        if (mobileNavAuth) mobileNavAuth.classList.add('is-visible');
+      } else {
+        // Desktop
+        if (navAuth) navAuth.classList.remove('is-visible');
+        if (navGuest) navGuest.classList.add('is-visible');
+        // Mobile
+        if (mobileNavAuth) mobileNavAuth.classList.remove('is-visible');
+        if (mobileNavGuest) mobileNavGuest.classList.add('is-visible');
+      }
+    });
+
+    // ── Logout ──
+    async function handleLogout() {
+      try {
+        await logout();
+        window.location.href = '/';
+      } catch (e) {
+        console.error('Error al cerrar sesión', e);
+      }
+    }
+
+    btnLogout?.addEventListener('click', handleLogout);
+    mobileBtnLogout?.addEventListener('click', handleLogout);
+  }
+
+  document.addEventListener('astro:page-load', initHeader);
+  initHeader();
+</script>

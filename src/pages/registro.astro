@@ -1,0 +1,493 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/landing/Header.astro';
+import Footer from '../components/landing/Footer.astro';
+---
+
+<Layout title="Crear Cuenta - Caja Fuerte">
+  <Header />
+
+  <main class="register-main">
+    <div class="register-wrapper">
+      <div class="register-card">
+
+        <h1 class="register-title">Creación de cuenta</h1>
+        <p class="register-subtitle">Completa todos los espacios para conseguir tu cuenta</p>
+
+        <!-- Mensajes -->
+        <div id="errorMsg" class="msg msg--error"></div>
+        <div id="successMsg" class="msg msg--success"></div>
+
+        <form id="registerForm" class="register-form" novalidate>
+
+          <!-- Nombre -->
+          <div class="field-group">
+            <label class="field-label" for="nombreInput">Nombre:</label>
+            <input id="nombreInput" type="text" placeholder="Ingrese su nombre" class="field-input" required />
+          </div>
+
+          <!-- Apellidos -->
+          <div class="field-group">
+            <label class="field-label" for="apellidoInput">Apellidos:</label>
+            <input id="apellidoInput" type="text" placeholder="Ingrese su apellido" class="field-input" required />
+          </div>
+
+          <!-- Correo -->
+          <div class="field-group">
+            <label class="field-label" for="emailInput">Correo electrónico:</label>
+            <input id="emailInput" type="email" placeholder="Ingrese un correo electrónico" class="field-input" autocomplete="email" required />
+          </div>
+
+          <!-- Crear contraseña -->
+          <div class="field-group">
+            <label class="field-label" for="pass1">Crear contraseña:</label>
+            <div class="pw-wrap">
+              <input id="pass1" type="password" placeholder="Ingrese una contraseña" class="field-input" autocomplete="new-password" required />
+              <button type="button" class="eye-btn" data-target="pass1" aria-label="Mostrar contraseña">
+                <img src="/login-register/ojo-novisible.svg" alt="" class="eye-icon" />
+              </button>
+            </div>
+          </div>
+
+          <!-- Confirmar contraseña -->
+          <div class="field-group">
+            <label class="field-label" for="pass2">Confirmar contraseña:</label>
+            <div class="pw-wrap">
+              <input id="pass2" type="password" placeholder="Confirme su Contraseña" class="field-input" autocomplete="new-password" required />
+              <button type="button" class="eye-btn" data-target="pass2" aria-label="Mostrar confirmación">
+                <img src="/login-register/ojo-novisible.svg" alt="" class="eye-icon" />
+              </button>
+              <span id="matchIcon" class="match-icon-inline"></span>
+            </div>
+            <p id="matchMsg" class="match-msg"></p>
+          </div>
+
+          <!-- Botón -->
+          <button type="submit" id="submitBtn" class="btn-primary">
+            <span id="submitLabel">Crear Cuenta</span>
+            <span id="submitSpinner" class="spinner hidden"></span>
+          </button>
+
+          <!-- Login link -->
+          <p class="login-text">
+            ¿Ya tienes una cuenta?
+            <a href="/login" class="login-link">INICIA SESIÓN</a>
+          </p>
+
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  /* ══ LAYOUT ══ */
+  .register-main {
+    width: 100%;
+    min-height: calc(100vh - 80px);
+    background-color: #042F40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    box-sizing: border-box;
+  }
+
+  .register-wrapper {
+    width: 100%;
+    max-width: 660px;
+  }
+
+  /* ══ CARD ══ */
+  .register-card {
+    width: 100%;
+    background: radial-gradient(ellipse at 50% 0%, #0a5a5a 0%, #063545 40%, #042F40 100%);
+    border: 1px solid rgba(12, 242, 242, 0.35);
+    border-radius: 20px;
+    padding: 48px 52px 52px;
+    box-sizing: border-box;
+    box-shadow: 0 0 60px rgba(12, 242, 242, 0.07);
+  }
+
+  /* ══ TÍTULOS ══ */
+  .register-title {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: #0CF2F2;
+    text-align: center;
+    margin: 0 0 8px 0;
+  }
+
+  .register-subtitle {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 14px;
+    color: rgba(12, 242, 242, 0.65);
+    text-align: center;
+    margin: 0 0 20px 0;
+  }
+
+  /* ══ MENSAJES ══ */
+  .msg {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 13px;
+    border-radius: 8px;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    padding: 0 14px;
+    margin-bottom: 0;
+    transition: max-height 0.3s ease, opacity 0.3s ease, padding 0.3s ease, margin 0.3s ease;
+  }
+
+  .msg.visible {
+    max-height: 80px;
+    opacity: 1;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+  }
+
+  .msg--error {
+    background: rgba(255, 95, 95, 0.1);
+    border: 1px solid rgba(255, 95, 95, 0.3);
+    color: #ff5f5f;
+  }
+
+  .msg--success {
+    background: rgba(12, 242, 242, 0.08);
+    border: 1px solid rgba(12, 242, 242, 0.3);
+    color: #0CF2F2;
+  }
+
+  /* ══ FORM ══ */
+  .register-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-label {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0CF2F2;
+  }
+
+  .field-input {
+    width: 100%;
+    background: transparent;
+    border: 1px solid #0CF2F2;
+    border-radius: 8px;
+    padding: 13px 48px 13px 16px;
+    font-family: 'Creato Display', sans-serif;
+    font-size: 14px;
+    color: #ffffff;
+    outline: none;
+    box-sizing: border-box;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+
+  .field-input::placeholder { color: rgba(12, 242, 242, 0.3); }
+  .field-input:focus        { box-shadow: 0 0 10px rgba(12, 242, 242, 0.3); }
+  .field-input.is-ok        { border-color: #0CF2F2; box-shadow: 0 0 8px rgba(12, 242, 242, 0.25); }
+  .field-input.is-error     { border-color: #ff5f5f; box-shadow: 0 0 8px rgba(255, 95, 95, 0.2); }
+
+  /* ══ PASSWORD WRAP ══ */
+  .pw-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  /* pass2 tiene icono de validación + ojito */
+  #pass2 { padding-right: 80px; }
+
+  .eye-btn {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+    z-index: 2;
+  }
+  .eye-btn:hover { opacity: 1; }
+  .eye-icon { width: 22px; height: 22px; }
+
+  /* ══ ICONO VALIDACIÓN ══ */
+  .match-icon-inline {
+    position: absolute;
+    right: 44px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .match-icon-inline svg { width: 22px; height: 22px; }
+
+  /* ══ MENSAJE VALIDACIÓN ══ */
+  .match-msg {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 12px;
+    margin: 0;
+    min-height: 16px;
+  }
+  .match-msg.is-ok    { color: #0CF2F2; }
+  .match-msg.is-error { color: #ff5f5f; }
+
+  /* ══ BOTÓN ══ */
+  .btn-primary {
+    width: 100%;
+    max-width: 320px;
+    align-self: center;
+    background-color: #0CF2F2;
+    color: #042F40;
+    font-family: 'Creato Display', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    padding: 14px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s;
+    box-shadow: 0 4px 20px rgba(12, 242, 242, 0.2);
+  }
+  .btn-primary:hover:not(:disabled) {
+    transform: scale(1.02);
+    box-shadow: 0 6px 28px rgba(12, 242, 242, 0.35);
+  }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  /* Spinner */
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(4, 47, 64, 0.3);
+    border-top-color: #042F40;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    flex-shrink: 0;
+  }
+  .hidden { display: none !important; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ══ LINK LOGIN ══ */
+  .login-text {
+    font-family: 'Creato Display', sans-serif;
+    font-size: 14px;
+    color: rgba(12, 242, 242, 0.65);
+    text-align: center;
+    margin: 4px 0 0 0;
+  }
+  .login-link {
+    color: #0CF2F2;
+    font-weight: 700;
+    text-decoration: none;
+    margin-left: 4px;
+  }
+  .login-link:hover { opacity: 0.75; }
+
+  /* ══ RESPONSIVE ══ */
+  @media (max-width: 640px) {
+    .register-card  { padding: 36px 24px 40px; }
+    .register-title { font-size: 22px; }
+    .btn-primary    { max-width: 100%; }
+  }
+</style>
+
+<script>
+  import { signup } from '../services/firebaseAuthentication/auth';
+  import { updateProfile } from 'firebase/auth';
+  import { createUserProfile } from '../services/firebaseFirestore/users';
+
+  var SVG_OK  = '<svg viewBox="0 0 24 24" fill="none" stroke="#0CF2F2" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+  var SVG_ERR = '<svg viewBox="0 0 24 24" fill="none" stroke="#ff5f5f" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>';
+
+  const errorMap: { [key: string]: string } = {
+    'auth/email-already-in-use' : 'Este correo ya está registrado.',
+    'auth/weak-password'        : 'La contraseña es muy débil (mínimo 6 caracteres).',
+    'auth/invalid-email'        : 'El correo no es válido.',
+    'auth/network-request-failed': 'Error de conexión. Verifica tu internet.',
+  };
+
+  function mapError(code: keyof typeof errorMap | string): string {
+    return errorMap[code] || 'Ocurrió un error inesperado. Intenta de nuevo.';
+  }
+
+  function init() {
+    var form          = document.getElementById('registerForm');
+    var nombreInput   = document.getElementById('nombreInput');
+    var apellidoInput = document.getElementById('apellidoInput');
+    var emailInput    = document.getElementById('emailInput');
+    var pass1         = document.getElementById('pass1');
+    var pass2         = document.getElementById('pass2');
+    var submitBtn     = document.getElementById('submitBtn');
+    var submitLabel   = document.getElementById('submitLabel');
+    var submitSpinner = document.getElementById('submitSpinner');
+    var errorMsg      = document.getElementById('errorMsg');
+    var successMsg    = document.getElementById('successMsg');
+    var matchIcon     = document.getElementById('matchIcon');
+    var matchMsg      = document.getElementById('matchMsg');
+
+    if (!form) return;
+
+    // ── Helpers ──
+    function showError(msg: string) {
+      if (errorMsg) errorMsg.textContent = msg;
+      if (errorMsg) errorMsg.classList.add('visible');
+      if (successMsg) successMsg.classList.remove('visible');
+    }
+
+    function showSuccess(msg: string) {
+      if (successMsg) successMsg.textContent = msg;
+      if (successMsg) successMsg.classList.add('visible');
+      if (errorMsg) errorMsg.classList.remove('visible');
+    }
+
+    function clearMsgs() {
+      if (errorMsg) errorMsg.classList.remove('visible');
+      if (successMsg) successMsg.classList.remove('visible');
+    }
+
+    function setLoading(on: boolean) {
+      if (submitBtn) (submitBtn as HTMLButtonElement).disabled = on;
+      if (submitLabel) submitLabel.classList.toggle('hidden', on);
+      if (submitSpinner) submitSpinner.classList.toggle('hidden', !on);
+    }
+
+    // ── Ojitos ──
+    document.querySelectorAll('.eye-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var targetId = btn.getAttribute('data-target');
+        if (!targetId) return;
+        var input = document.getElementById(targetId) as HTMLInputElement | null;
+        var icon = btn.querySelector('.eye-icon') as HTMLImageElement | null;
+        if (!input || !icon) return;
+        if (input.type === 'password') {
+          input.type = 'text';
+          icon.src = '/login-register/ojo-visible.svg';
+        } else {
+          input.type = 'password';
+          icon.src = '/login-register/ojo-novisible.svg';
+        }
+      });
+    });
+
+    // ── Validación contraseñas en tiempo real ──
+    function validate() {
+      const v1 = pass1 && (pass1 as HTMLInputElement).value;
+      const v2 = pass2 && (pass2 as HTMLInputElement).value;
+
+      if (!pass2 || !matchIcon || !matchMsg) return;
+
+      if (!v2 || v2.length === 0) {
+        pass2.classList.remove('is-ok', 'is-error');
+        matchIcon.innerHTML = '';
+        matchMsg.textContent = '';
+        matchMsg.className = 'match-msg';
+        return;
+      }
+
+      if (v1 === v2) {
+        pass2.classList.add('is-ok');
+        pass2.classList.remove('is-error');
+        matchIcon.innerHTML = SVG_OK;
+        matchMsg.textContent = 'Las contraseñas coinciden';
+        matchMsg.className = 'match-msg is-ok';
+      } else {
+        pass2.classList.add('is-error');
+        pass2.classList.remove('is-ok');
+        matchIcon.innerHTML = SVG_ERR;
+        matchMsg.textContent = 'Las contraseñas no coinciden';
+        matchMsg.className = 'match-msg is-error';
+      }
+    }
+
+    if (pass1) pass1.addEventListener('input', validate);
+    if (pass2) pass2.addEventListener('input', validate);
+
+    // ── Submit ──
+    form.addEventListener('submit', async function(e: Event) {
+      e.preventDefault();
+      clearMsgs();
+
+      const nombre   = nombreInput && (nombreInput as HTMLInputElement).value.trim();
+      const apellido = apellidoInput && (apellidoInput as HTMLInputElement).value.trim();
+      const email    = emailInput && (emailInput as HTMLInputElement).value.trim();
+      const p1       = pass1 && (pass1 as HTMLInputElement).value;
+      const p2       = pass2 && (pass2 as HTMLInputElement).value;
+
+      // Validaciones locales
+      if (!nombre || !apellido || !email || !p1 || !p2) {
+        showError('Completa todos los campos.');
+        return;
+      }
+
+      if (p1 !== p2) {
+        showError('Las contraseñas no coinciden.');
+        return;
+      }
+
+      if (p1.length < 6) {
+        showError('La contraseña debe tener al menos 6 caracteres.');
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        // 1. Crear usuario en Firebase Auth
+        var cred = await signup(email, p1);
+        var user = cred.user;
+
+        // 2. Actualizar nombre en el perfil de Auth
+        var fullName = nombre + ' ' + apellido;
+        await updateProfile(user, { displayName: fullName });
+
+        // 3. Crear perfil en Firestore con rol 'user'
+        await createUserProfile(user.uid, email, 'user');
+
+        // 4. Éxito → redirigir al portal con fade
+        showSuccess('¡Cuenta creada exitosamente! Redirigiendo...');
+        setTimeout(function() {
+          document.body.style.transition = 'opacity 0.4s ease';
+          document.body.style.opacity = '0';
+          setTimeout(function() {
+            window.location.href = '/';
+          }, 400);
+        }, 800);
+
+      } catch (e: any) {
+        showError(mapError(e.code));
+        setLoading(false);
+      }
+    });
+  }
+
+  document.addEventListener('astro:page-load', init);
+  init();
+</script>
