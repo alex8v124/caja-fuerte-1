@@ -48,8 +48,6 @@ const calculadoras = [
 
   <main class="pg-main">
     <div class="pg-wrap">
-
-      <!-- Lista de accesos rápidos -->
       <h1 class="lista-titulo">Lista de calculadoras:</h1>
       <div class="lista-pills">
         {calculadoras.map((c) => (
@@ -63,7 +61,6 @@ const calculadoras = [
         ))}
       </div>
 
-      <!-- Calculadoras -->
       <div class="calcs-list">
         {calculadoras.map((calc) => (
           <div
@@ -71,23 +68,16 @@ const calculadoras = [
             class="calc-card scroll-mt-6"
             style={`--C:${calc.color}; border-color:${calc.color};`}
           >
-            <!-- Header sólido -->
             <div class="calc-header" style={`background:${calc.color};`}>
               <span class="calc-title">{calc.title}</span>
             </div>
 
-            <!-- Subheader -->
             <div class="calc-sub" style={`color:${calc.color}; border-color:${calc.color};`}>
               {calc.subtitle}
             </div>
 
-            <!-- Body -->
             <div class="calc-body">
-
-              <!-- GRID: 7 columnas -->
               <div class="tgrid">
-
-                <!-- Fila cabecera -->
                 <div class="t-beneficio-box" style={`border-color:${calc.color};`}>
                   <span class="ben-lbl" style={`color:${calc.color};border-color:${calc.color};`}>Beneficio</span>
                   <input
@@ -106,46 +96,43 @@ const calculadoras = [
                 <div class="t-head-btn t-sm" style={`background:${calc.color};`}>G</div>
                 <div class="t-head-btn" style={`background:${calc.color};`}>Beneficio</div>
 
-                <!-- Filas de datos -->
-                {calc.rows.map((row) => (
+                {calc.rows.map((row, index) => (
                   <>
                     <div class="t-row-lbl" style={`background:${calc.color};`}>{row}</div>
-                    <input id={`${calc.prefix}-casa${row}`}   class="t-input" type="text"   style={`border-color:${calc.color};`} />
-                    <input id={`${calc.prefix}-cuota${row}`}  class="t-input" type="number" step="0.01" style={`border-color:${calc.color};`} />
-                    <input id={`${calc.prefix}-apuesta${row}`} class="t-input t-readonly" type="text" readonly style={`border-color:${calc.color};color:${calc.color};`} />
-                    <button class="t-check check-toggle" style={`border-color:${calc.color};color:${calc.color};`}>
+                    <input id={`${calc.prefix}-casa${row}`} class="t-input" type="text" style={`border-color:${calc.color};`} placeholder={index === 0 && calc.prefix === 'c1' ? 'AT' : ''} />
+                    <input id={`${calc.prefix}-cuota${row}`} class="t-input" type="number" step="0.01" style={`border-color:${calc.color};`} placeholder={index === 0 && calc.prefix === 'c1' ? '0.79' : ''} />
+                    <input 
+                        id={`${calc.prefix}-apuesta${row}`} 
+                        class={`t-input ${index !== 0 ? 't-readonly' : ''}`} 
+                        type="number" 
+                        readonly={index !== 0}
+                        style={`border-color:${calc.color}; color: ${index === 0 ? '#fff' : calc.color};`} 
+                    />
+                    <button class="t-check check-toggle active" style={`border-color:${calc.color}; background:${calc.color}; color:#011B26;`}>
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                     </button>
-                    <button class="t-check check-toggle" style={`border-color:${calc.color};color:${calc.color};`}>
+                    <button class="t-check check-toggle active" style={`border-color:${calc.color}; background:${calc.color}; color:#011B26;`}>
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                     </button>
                     <input id={`${calc.prefix}-benef${row}`} class="t-input t-readonly" type="text" readonly style={`border-color:${calc.color};color:${calc.color};`} />
                   </>
                 ))}
 
-                <!-- Fila total -->
-                <button
-                  class="t-btn-total"
-                  style={`background:${calc.color};`}
-                  onclick={`calcular('${calc.prefix}')`}
-                >
+                <button class="t-btn-total" style={`background:${calc.color};`} onclick={`calcular('${calc.prefix}')`}>
                   Inversión total
                 </button>
-                <!-- espacio cuota vacío -->
                 <div></div>
                 <div></div>
                 <input id={`${calc.prefix}-total`} class="t-total-input" type="text" readonly style={`background:${calc.color}; color:#011B26;`} />
-                <button class="t-check t-check-dim" style={`border-color:${calc.color};color:${calc.color};`}>
+                <button class="t-check t-check-dim" style={`border-color:${calc.color}; background: rgba(12,242,242,0.1); color:${calc.color};`}>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                 </button>
-                <button class="t-check t-check-dim" style={`border-color:${calc.color};color:${calc.color};`}>
+                <button class="t-check t-check-dim" style={`border-color:${calc.color}; background: rgba(12,242,242,0.1); color:${calc.color};`}>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
                 </button>
                 <div></div>
-
               </div>
 
-              <!-- Redondear -->
               <div class="redondear-row">
                 <span class="red-lbl" style={`color:${calc.color};`}>Redondear apuestas hasta:</span>
                 {calc.redondear.map((num, idx) => (
@@ -155,389 +142,161 @@ const calculadoras = [
                       ? `background:${calc.color};border-color:${calc.color};color:#011B26;`
                       : `border-color:${calc.color};color:${calc.color};`}
                     onclick={`setRound('${calc.prefix}',${num},this)`}
-                    data-calc={calc.prefix}
                   >
                     {num}
                   </button>
                 ))}
               </div>
-
             </div>
           </div>
         ))}
       </div>
-
     </div>
   </main>
-
   <Footer />
 </Layout>
 
 <style>
-  /* ── BASE ── */
-  .pg-main {
-    width: 100%;
-    min-height: calc(100vh - 80px);
-    background: #042F40;
-    padding: 40px 16px 72px;
-    box-sizing: border-box;
-    font-family: 'Creato Display', sans-serif;
-  }
-
-  .pg-wrap {
-    max-width: 780px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 32px;
-  }
-
-  /* ── LISTA ── */
-  .lista-titulo {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--C, #0CF2F2);
-    color: #0CF2F2;
-    text-align: center;
-    margin: 0;
-  }
-
-  .lista-pills {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .list-pill {
-    width: 100%;
-    max-width: 460px;
-    padding: 11px 24px;
-    border-radius: 50px;
-    border: none;
-    font-family: 'Creato Display', sans-serif;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: transform 0.15s, opacity 0.15s;
-    text-align: center;
-  }
-  .list-pill:hover { transform: scale(1.02); opacity: 0.9; }
-
-  /* ── LISTA DE CALCS ── */
-  .calcs-list {
-    display: flex;
-    flex-direction: column;
-    gap: 40px;
-  }
-
-  /* ── CARD ── */
-  .calc-card {
-    border: 1.5px solid;
-    border-radius: 8px;
-    overflow: hidden;
-    background: #011B26;
-  }
-
-  .calc-header {
-    padding: 12px 20px;
-    text-align: center;
-  }
-  .calc-title {
-    font-size: 15px;
-    font-weight: 700;
-    color: #011B26;
-  }
-
-  .calc-sub {
-    padding: 8px 20px;
-    text-align: center;
-    font-size: 13px;
-    font-weight: 500;
-    border-bottom: 1px solid;
-  }
-
-  .calc-body {
-    padding: 20px;
-    overflow-x: auto;
-  }
-
-  /* ── GRID ── */
-  .tgrid {
-    display: grid;
-    grid-template-columns: 88px 1fr 1fr 1fr 40px 40px 1fr;
-    gap: 8px;
-    align-items: center;
-    min-width: 580px;
-  }
-
-  /* Beneficio box */
-  .t-beneficio-box {
-    border: 1.5px solid;
-    border-radius: 6px;
-    overflow: hidden;
-    height: 62px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .ben-lbl {
-    font-size: 10px;
-    font-weight: 700;
-    border-bottom: 1.5px solid;
-    width: 100%;
-    text-align: center;
-    padding: 3px 0;
-    display: block;
-  }
-
-  .ben-input {
-    flex: 1;
-    width: 100%;
-    background: transparent;
-    border: none;
-    outline: none;
-    text-align: center;
-    font-family: 'Creato Display', sans-serif;
-    font-size: 18px;
-    font-weight: 700;
-    padding: 0;
-  }
-  /* Ocultar flechas */
-  .ben-input::-webkit-inner-spin-button,
-  .ben-input::-webkit-outer-spin-button { -webkit-appearance: none; }
-  .ben-input { -moz-appearance: textfield; }
-
-  /* Cabeceras */
-  .t-head-btn {
-    height: 38px;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 13px;
-    font-weight: 700;
-    color: #011B26;
-    align-self: end;
-  }
-  .t-sm { }
-
-  /* Label de fila */
-  .t-row-lbl {
-    height: 38px;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 700;
-    color: #011B26;
-  }
-
-  /* Inputs */
-  .t-input {
-    height: 38px;
-    background: transparent;
-    border: 1.5px solid;
-    border-radius: 6px;
-    color: #ffffff;
-    font-family: 'Creato Display', sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    text-align: center;
-    outline: none;
-    width: 100%;
-    box-sizing: border-box;
-    transition: background 0.15s;
-  }
-  .t-input:focus { background: rgba(255,255,255,0.05); }
-  .t-input::-webkit-inner-spin-button,
-  .t-input::-webkit-outer-spin-button { -webkit-appearance: none; }
-  .t-input { -moz-appearance: textfield; }
-
-  .t-readonly {
-    cursor: not-allowed;
-    opacity: 0.85;
-  }
-
-  /* Check */
-  .t-check {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    border: 1.5px solid;
-    background: transparent;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: background 0.15s;
-    flex-shrink: 0;
-    margin: 0 auto;
-  }
+  .pg-main { width: 100%; min-height: calc(100vh - 80px); background: #042F40; padding: 40px 16px 72px; box-sizing: border-box; font-family: 'Creato Display', sans-serif; }
+  .pg-wrap { max-width: 850px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
+  .lista-titulo { font-size: 16px; font-weight: 700; color: #0CF2F2; text-align: center; margin: 0; }
+  .lista-pills { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .list-pill { width: 100%; max-width: 460px; padding: 11px 24px; border-radius: 50px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: transform 0.15s; text-align: center; }
+  .list-pill:hover { transform: scale(1.02); }
+  .calcs-list { display: flex; flex-direction: column; gap: 40px; }
+  .calc-card { border: 1.5px solid; border-radius: 8px; overflow: hidden; background: #011B26; }
+  .calc-header { padding: 12px 20px; text-align: center; }
+  .calc-title { font-size: 15px; font-weight: 700; color: #011B26; }
+  .calc-sub { padding: 8px 20px; text-align: center; font-size: 13px; font-weight: 500; border-bottom: 1px solid; background: rgba(255,255,255,0.02); }
+  .calc-body { padding: 20px; overflow-x: auto; }
+  .tgrid { display: grid; grid-template-columns: 88px 1.2fr 0.8fr 1fr 45px 45px 1fr; gap: 10px; align-items: center; min-width: 700px; }
+  .t-beneficio-box { border: 1.5px solid; border-radius: 6px; overflow: hidden; height: 62px; display: flex; flex-direction: column; }
+  .ben-lbl { font-size: 10px; font-weight: 700; border-bottom: 1.5px solid; width: 100%; text-align: center; padding: 3px 0; }
+  .ben-input { flex: 1; width: 100%; background: transparent; border: none; outline: none; text-align: center; font-size: 18px; font-weight: 700; }
+  .t-head-btn { height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #011B26; align-self: end; }
+  .t-row-lbl { height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: #011B26; }
+  .t-input { height: 38px; background: transparent; border: 1.5px solid; border-radius: 6px; color: #ffffff; text-align: center; width: 100%; outline: none; }
+  .t-readonly { opacity: 0.8; cursor: not-allowed; background: rgba(255,255,255,0.03); }
+  .t-check { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; margin: 0 auto; }
   .t-check svg { width: 16px; height: 16px; }
-  .t-check:hover { opacity: 0.8; }
-  .t-check-dim { opacity: 0.4; cursor: default; }
-
-  /* Botón inversión total: ocupa col 1 + 2 + 3 */
-  .t-btn-total {
-    grid-column: span 3;
-    height: 38px;
-    border: none;
-    border-radius: 6px;
-    font-family: 'Creato Display', sans-serif;
-    font-size: 13px;
-    font-weight: 700;
-    color: #011B26;
-    cursor: pointer;
-    transition: opacity 0.15s;
-  }
-  .t-btn-total:hover { opacity: 0.9; }
-
-  /* Input total */
-  .t-total-input {
-    height: 38px;
-    border: none;
-    border-radius: 6px;
-    font-family: 'Creato Display', sans-serif;
-    font-size: 14px;
-    font-weight: 700;
-    text-align: center;
-    outline: none;
-    width: 100%;
-    box-sizing: border-box;
-  }
-
-  /* Redondear */
-  .redondear-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 16px;
-    flex-wrap: wrap;
-  }
-
-  .red-lbl {
-    font-size: 13px;
-    font-weight: 500;
-  }
-
-  .red-btn {
-    width: 34px;
-    height: 34px;
-    border-radius: 6px;
-    border: 1.5px solid;
-    background: transparent;
-    font-family: 'Creato Display', sans-serif;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.15s;
-  }
-
-  /* Responsive */
-  @media (max-width: 600px) {
-    .calc-body { padding: 12px; }
-  }
+  .t-btn-total { grid-column: span 3; height: 38px; border: none; border-radius: 6px; font-weight: 700; color: #011B26; cursor: pointer; }
+  .t-total-input { height: 38px; border: none; border-radius: 6px; font-weight: 700; text-align: center; outline: none; }
+  .redondear-row { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+  .red-btn { width: 34px; height: 34px; border-radius: 6px; border: 1.5px solid; background: transparent; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 </style>
 
 <script is:inline>
   var roundValues = { c1: 1, c2: 1, c3: 1, c4: 1 };
 
-  /* Checks toggle */
-  document.querySelectorAll('.check-toggle').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      var active = this.dataset.active === '1';
-      if (active) {
-        this.style.background = 'transparent';
-        this.dataset.active = '0';
-        this.style.opacity = '0.45';
-      } else {
-        this.style.background = this.style.borderColor;
-        this.dataset.active = '1';
-        this.style.opacity = '1';
-        this.querySelectorAll('svg').forEach(function(s){ s.style.color='#011B26'; });
-      }
-    });
-  });
+  function getVal(id) {
+    const el = document.getElementById(id);
+    return el ? parseFloat(el.value) || 0 : 0;
+  }
+
+  function setVal(id, val, isMoney = true) {
+    const el = document.getElementById(id);
+    if (el) el.value = (val && val !== 0) ? (isMoney ? val.toFixed(2) : val) : '';
+  }
+
+  function roundTo(val, base) {
+    return Math.round(val / base) * base;
+  }
+
+  function handleCalculations(prefix) {
+    const rnd = roundValues[prefix] || 1;
+    
+    const q1 = getVal(`${prefix}-cuota1`);
+    const qX = getVal(`${prefix}-cuotaX`);
+    const q2 = getVal(`${prefix}-cuota2`);
+    const s1 = getVal(`${prefix}-apuesta1`) || 0;
+
+    if (q1 <= 1 || q2 <= 1 || s1 <= 0) return;
+
+    let sX = 0, s2 = 0, total = 0;
+    let benef1 = 0, benef2 = 0, benefX = 0;
+
+    if (prefix === 'c1' || prefix === 'c2') {
+      s2 = (s1 * q1) / q2;
+      if (qX > 0) sX = (s1 * q1) / qX;
+      
+      s2 = roundTo(s2, rnd);
+      if (qX > 0) sX = roundTo(sX, rnd);
+
+      total = s1 + s2 + sX;
+      
+      benef1 = (s1 * q1) - total;
+      benef2 = (s2 * q2) - total;
+      if (qX > 0) benefX = (sX * qX) - total;
+
+    } 
+    else if (prefix === 'c3') {
+      const netFreebet = s1 * (q1 - 1);
+      
+      s2 = netFreebet / q2;
+      if (qX > 0) sX = netFreebet / qX;
+
+      s2 = roundTo(s2, rnd);
+      if (qX > 0) sX = roundTo(sX, rnd);
+
+      total = s2 + sX; 
+      
+      benef1 = netFreebet - total;
+      benef2 = (s2 * q2) - total;
+      if (qX > 0) benefX = (sX * qX) - total;
+    } 
+    else if (prefix === 'c4') {
+      const valorReembolso = s1 * 0.65;
+      
+      s2 = ((s1 * q1) - valorReembolso) / q2;
+      if (qX > 0) sX = ((s1 * q1) - valorReembolso) / qX;
+
+      s2 = roundTo(s2, rnd);
+      if (qX > 0) sX = roundTo(sX, rnd);
+
+      total = s1 + s2 + sX;
+      
+      benef1 = (s1 * q1) - total;
+      benef2 = (s2 * q2) + valorReembolso - total;
+      if (qX > 0) benefX = (sX * qX) + valorReembolso - total;
+    }
+
+    setVal(`${prefix}-apuesta1`, s1);
+    setVal(`${prefix}-apuesta2`, s2);
+    if (qX > 0) setVal(`${prefix}-apuestaX`, sX);
+    setVal(`${prefix}-total`, total);
+
+    setVal(`${prefix}-benef1`, benef1);
+    setVal(`${prefix}-benef2`, benef2);
+    if (qX > 0) setVal(`${prefix}-benefX`, benefX);
+  }
 
   function setRound(calcId, val, btn) {
     roundValues[calcId] = val;
-    var row = btn.closest('.redondear-row');
-    row.querySelectorAll('.red-btn').forEach(function(b) {
+    btn.closest('.redondear-row').querySelectorAll('.red-btn').forEach(b => {
       b.style.background = 'transparent';
       b.style.color = b.style.borderColor;
     });
     btn.style.background = btn.style.borderColor;
     btn.style.color = '#011B26';
-    calcular(calcId);
+    handleCalculations(calcId);
   }
 
-  function getVal(id) {
-    var el = document.getElementById(id);
-    return el ? parseFloat(el.value) || 0 : 0;
-  }
-
-  function setVal(id, val) {
-    var el = document.getElementById(id);
-    if (el) el.value = (val && val !== 0) ? parseFloat(val.toFixed(2)).toString() : '';
-  }
-
-  function roundTo(val, base) {
-    if (!base || base <= 0) return Math.ceil(val * 100) / 100;
-    return Math.ceil(val / base) * base;
-  }
-
-  function calcCobertura(prefix, rows) {
-    var benefPct = getVal(prefix + '-beneficio');
-    var cuotas = rows.map(function(r) { return getVal(prefix + '-cuota' + r); });
-    if (cuotas.some(function(c) { return c <= 1; })) {
-      rows.forEach(function(r) { setVal(prefix+'-apuesta'+r,''); setVal(prefix+'-benef'+r,''); });
-      setVal(prefix+'-total',''); return;
-    }
-    var B = benefPct / 100;
-    var sumR = cuotas.reduce(function(a,q){ return a + 1/q; }, 0);
-    var T = (1 + B) / sumR;
-    var rnd = roundValues[prefix];
-    var apuestas = cuotas.map(function(q){ return roundTo(T/q, rnd); });
-    var total = apuestas.reduce(function(a,b){ return a+b; }, 0);
-    rows.forEach(function(r,i){
-      setVal(prefix+'-apuesta'+r, apuestas[i]);
-      setVal(prefix+'-benef'+r, apuestas[i]*cuotas[i] - total);
-    });
-    setVal(prefix+'-total', total);
-  }
-
-  function calcular(id) {
-    if (id==='c1') calcCobertura('c1',['1','X','2']);
-    else if (id==='c2') calcCobertura('c2',['1','2']);
-    else if (id==='c3') calcCobertura('c3',['1','X','2']);
-    else if (id==='c4') calcCobertura('c4',['1','X','2']);
-  }
-
-  document.addEventListener('input', function(e) {
-    var id = (e.target.id || '');
-    if (id.startsWith('c1')) calcular('c1');
-    else if (id.startsWith('c2')) calcular('c2');
-    else if (id.startsWith('c3')) calcular('c3');
-    else if (id.startsWith('c4')) calcular('c4');
+  document.addEventListener('input', (e) => {
+    const id = e.target.id || '';
+    const prefix = id.split('-')[0];
+    if (roundValues[prefix]) handleCalculations(prefix);
   });
 
-  document.addEventListener('DOMContentLoaded', function() {
-    var el = document.getElementById('c1-cuota1');
-    if (el) {
-      el.value = '2.10';
-      document.getElementById('c1-cuotaX').value = '3.20';
-      document.getElementById('c1-cuota2').value = '3.80';
-      calcular('c1');
+  document.addEventListener('DOMContentLoaded', () => {
+    const s1 = document.getElementById('c1-apuesta1');
+    const q1 = document.getElementById('c1-cuota1');
+    const q2 = document.getElementById('c1-cuota2');
+    if(s1 && q1 && q2) {
+        s1.value = 100; q1.value = 2.10; q2.value = 2.15;
+        handleCalculations('c1');
     }
   });
 
+  window.calcular = handleCalculations;
   window.setRound = setRound;
-  window.calcular = calcular;
 </script>
